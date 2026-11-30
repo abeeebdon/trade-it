@@ -171,12 +171,8 @@ export default function OrderDTable({
                 <th className={headCell}>Qty</th>
                 <th className={headCell}>Channel</th>
                 <th className={headCell}>Total</th>
-                <th className={headCell}>
-                  Payment <br /> status
-                </th>
-                <th className={headCell}>
-                  Fulfillment <br /> status
-                </th>
+                <th className={headCell}>Payment status</th>
+                <th className={headCell}>Fulfillment status</th>
                 <th className={headCell}>Tracking</th>
                 <th className={headCell}>Status</th>
               </tr>
