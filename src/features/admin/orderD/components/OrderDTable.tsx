@@ -66,7 +66,6 @@ function FulfillmentPill({ status }: { status?: string | null }) {
 function OrderDMobileCard({
   order,
   selected,
-  onToggleSelect,
 }: {
   order: AdminOrder;
   selected: boolean;
@@ -83,13 +82,6 @@ function OrderDMobileCard({
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-start gap-2.5">
-          <input
-            type="checkbox"
-            checked={selected}
-            onChange={() => onToggleSelect(id)}
-            aria-label={`Select order ${order.orderNumber}`}
-            className="mt-0.5 accent-primary cursor-pointer"
-          />
           <div className="min-w-0">
             <Link
               href={{ pathname: '/admin/orders/details', query: { id } }}
@@ -164,7 +156,6 @@ export default function OrderDTable({
   orders,
   selectedIds,
   onToggleSelect,
-  onToggleSelectAll,
 }: OrderDTableProps) {
   return (
     <>
@@ -173,14 +164,6 @@ export default function OrderDTable({
           <table className="w-full min-w-295 border-collapse text-left">
             <thead>
               <tr>
-                <th className={cn(headCell, 'w-10')}>
-                  <input
-                    type="checkbox"
-                    onChange={onToggleSelectAll}
-                    aria-label="Select all orders"
-                    className="accent-primary cursor-pointer"
-                  />
-                </th>
                 <th className={headCell}>Order</th>
                 <th className={headCell}>Delivery Date</th>
                 <th className={headCell}>Customer</th>
@@ -188,8 +171,12 @@ export default function OrderDTable({
                 <th className={headCell}>Qty</th>
                 <th className={headCell}>Channel</th>
                 <th className={headCell}>Total</th>
-                <th className={headCell}>Payment status</th>
-                <th className={headCell}>Fulfillment status</th>
+                <th className={headCell}>
+                  Payment <br /> status
+                </th>
+                <th className={headCell}>
+                  Fulfillment <br /> status
+                </th>
                 <th className={headCell}>Tracking</th>
                 <th className={headCell}>Status</th>
               </tr>
@@ -208,16 +195,6 @@ export default function OrderDTable({
                       selected && 'bg-primary/5',
                     )}
                   >
-                    <td className={cell}>
-                      <input
-                        type="checkbox"
-                        checked={selected}
-                        onChange={() => onToggleSelect(id)}
-                        aria-label={`Select order ${order.orderNumber}`}
-                        className="accent-primary cursor-pointer"
-                      />
-                    </td>
-
                     <td
                       className={cn(
                         cell,
@@ -253,7 +230,9 @@ export default function OrderDTable({
 
                     <td className={cell}>
                       <p className="text-text truncate max-w-56">
-                        {order.productName}
+                        {order.productName.length > 15
+                          ? order.productName.slice(0, 15) + '...'
+                          : order.productName}
                       </p>
                       <p className="text-[10px] text-muted font-mono truncate max-w-56">
                         {order.variantTitle || order.sku || order.category}
