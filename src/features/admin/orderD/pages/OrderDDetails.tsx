@@ -1,12 +1,14 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Truck } from 'lucide-react';
 import { formatDateTime, formatUSD } from '@/lib/func';
 import { StatusPill } from '@/features/shops/components/StatusPill';
 import BackButton from '@/components/buttons/BackButton';
 import { Loading } from '@/components/loading';
+import DetailSection from '@/components/custom/DetailSection';
+import DetailField from '@/components/custom/DetailField';
 import { useGetAdminOrderById } from '@/features/admin/hooks/useGetAdminOrders';
 import UpdateOrderStatusModal from '../components/UpdateOrderStatusModal';
 
@@ -186,17 +188,19 @@ export default function OrderDDetails() {
           />
           {order.trackingUrl && (
             <div className="sm:col-span-2 lg:col-span-3">
-              <p className="text-[10px] uppercase tracking-widest text-muted">
-                Tracking URL
-              </p>
-              <a
-                href={order.trackingUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-1 block text-sm text-primary hover:underline wrap-break-word"
-              >
-                {order.trackingUrl}
-              </a>
+              <DetailField
+                label="Tracking URL"
+                value={
+                  <a
+                    href={order.trackingUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-primary hover:underline wrap-break-word"
+                  >
+                    {order.trackingUrl}
+                  </a>
+                }
+              />
             </div>
           )}
         </DetailSection>
@@ -216,47 +220,3 @@ const humanize = (value?: string | null) =>
   value
     ? value.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase())
     : undefined;
-
-function DetailSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="helix-card p-5">
-      <h2 className="text-sm font-medium text-text mb-4">{title}</h2>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
-    </section>
-  );
-}
-
-function DetailField({
-  label,
-  value,
-  mono = false,
-  accent = false,
-}: {
-  label: string;
-  value?: ReactNode;
-  mono?: boolean;
-  accent?: boolean;
-}) {
-  const isEmpty = value === null || value === undefined || value === '';
-
-  return (
-    <div>
-      <p className="text-[10px] uppercase tracking-widest text-muted">
-        {label}
-      </p>
-      <p
-        className={`mt-1 text-sm wrap-break-word ${
-          mono ? 'font-mono' : ''
-        } ${accent ? 'text-primary' : 'text-text'}`}
-      >
-        {isEmpty ? '—' : value}
-      </p>
-    </div>
-  );
-}

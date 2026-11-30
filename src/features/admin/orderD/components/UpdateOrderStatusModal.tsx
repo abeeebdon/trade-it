@@ -8,6 +8,7 @@ import FulfillmentForm, {
 } from '@/components/form/FulfillmentForm';
 import type { AdminOrder } from '@/features/admin/types/orders';
 import { useUpdateAdminOrderFulfillment } from '../../hooks/useGetAdminOrders';
+import { useUpdateOrderFulfillment } from '@/features/exporter/hooks/useOrders';
 
 const fulfillmentStatusFromOrder = (order: AdminOrder): FulfillmentStatus => {
   const current = (order.fulfillmentStatus ?? order.status ?? '').toLowerCase();
@@ -29,9 +30,13 @@ export default function UpdateOrderStatusModal({
   order,
   onClose,
 }: UpdateOrderStatusModalProps) {
-  const updateMutation = useUpdateAdminOrderFulfillment(order?.id ?? '');
+  const updateMutation = useUpdateOrderFulfillment(order.id);
   const handleSubmit = (values: FulfillmentPayload) => {
-    updateMutation.mutate(values);
+    updateMutation.mutate(values, {
+      onSuccess: () => {
+        onClose();
+      },
+    });
   };
   return (
     <Modal

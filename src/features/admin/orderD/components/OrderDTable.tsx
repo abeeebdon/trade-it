@@ -1,10 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { Check, Circle, Truck } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { formatDateToMM, formatUSD, sliceLastTen } from '@/lib/func';
+import { formatStatusLabel } from '@/features/admin/orderD/utils';
 import type { AdminOrder } from '@/features/admin/types/orders';
+import PaymentPill from './PaymentPill';
+import FulfillmentPill from './FulfillmentPill';
+import OrderDMobileCard from './OrderDMobileCard';
 
 type OrderDTableProps = {
   orders: AdminOrder[];
@@ -13,144 +16,11 @@ type OrderDTableProps = {
   onToggleSelectAll: () => void;
 };
 
-/** Statuses the API may return once an order has been fulfilled. */
-const FULFILLED_STATUSES = ['fulfilled', 'shipped', 'delivered', 'in_transit'];
-
-const label = (value?: string | null) =>
-  value ? value.replace(/_/g, ' ') : '—';
-
 const headCell =
   'border-b border-border bg-bg px-3.5 py-2.5 text-left font-mono text-[10px] font-medium tracking-[0.12em] text-muted uppercase whitespace-nowrap';
 
 const cell =
   'border-b border-border/50 px-3.5 py-2.5 text-[12px] text-text align-middle';
-
-function PaymentPill({ status }: { status?: string | null }) {
-  const value = (status ?? '').toLowerCase();
-  const dot =
-    value === 'paid'
-      ? 'bg-success'
-      : value === 'refunded' || value === 'failed'
-        ? 'bg-danger'
-        : 'bg-primary';
-
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-0.5 text-[10px] text-text whitespace-nowrap capitalize">
-      <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
-      {label(status)}
-    </span>
-  );
-}
-
-function FulfillmentPill({ status }: { status?: string | null }) {
-  const fulfilled = FULFILLED_STATUSES.includes((status ?? '').toLowerCase());
-
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] whitespace-nowrap capitalize ${
-        fulfilled
-          ? 'border-border bg-bg-soft text-muted'
-          : 'border-primary/40 bg-primary/15 text-primary'
-      }`}
-    >
-      {fulfilled ? (
-        <Check size={11} />
-      ) : (
-        <Circle size={9} fill="currentColor" />
-      )}
-      {label(status ?? 'unfulfilled')}
-    </span>
-  );
-}
-
-function OrderDMobileCard({
-  order,
-  selected,
-}: {
-  order: AdminOrder;
-  selected: boolean;
-  onToggleSelect: (id: string) => void;
-}) {
-  const id = String(order.id);
-
-  return (
-    <article
-      className={cn(
-        'rounded-lg border border-border bg-surface p-3.5',
-        selected && 'bg-primary/5',
-      )}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 items-start gap-2.5">
-          <div className="min-w-0">
-            <Link
-              href={{ pathname: '/admin/orders/details', query: { id } }}
-              className="block truncate font-mono text-[12px] text-primary hover:underline"
-            >
-              #{order.orderNumber}
-            </Link>
-            <p className="mt-0.5 truncate text-[13px] font-medium text-text">
-              {order.productName}
-            </p>
-            <p className="truncate font-mono text-[10px] text-muted">
-              {order.variantTitle || order.sku || order.category}
-            </p>
-          </div>
-        </div>
-
-        <span className="shrink-0 rounded-full border border-border/60 px-2 py-0.5 text-[9px] uppercase tracking-wider text-muted">
-          {label(order.status)}
-        </span>
-      </div>
-
-      <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2">
-        <div className="min-w-0">
-          <p className="text-[9px] uppercase tracking-widest text-muted">
-            Customer
-          </p>
-          <p className="truncate text-[11px] text-text">{order.shipTo}</p>
-          {order.email && (
-            <p className="truncate text-[10px] text-muted">{order.email}</p>
-          )}
-        </div>
-        <div>
-          <p className="text-[9px] uppercase tracking-widest text-muted">
-            Delivery date
-          </p>
-          <p className="text-[11px] text-text">
-            {formatDateToMM(order.deliveryDate)}
-          </p>
-          <p className="text-[10px] capitalize text-muted">
-            {label(order.orderType)}
-          </p>
-        </div>
-        <div>
-          <p className="text-[9px] uppercase tracking-widest text-muted">Qty</p>
-          <p className="font-mono text-[11px] text-text">{order.quantity}</p>
-        </div>
-        <div>
-          <p className="text-[9px] uppercase tracking-widest text-muted">
-            Total
-          </p>
-          <p className="font-mono text-[12px] font-semibold text-primary">
-            {formatUSD(order.totalAmount ?? order.amount ?? 0)}
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-border/50 pt-2.5">
-        <PaymentPill status={order.paymentStatus} />
-        <FulfillmentPill status={order.fulfillmentStatus} />
-        {(order.trackingNumber || order.courierName) && (
-          <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-muted">
-            <Truck size={12} className="text-secondary" />
-            {order.courierName || order.trackingNumber}
-          </span>
-        )}
-      </div>
-    </article>
-  );
-}
 
 export default function OrderDTable({
   orders,
@@ -241,7 +111,7 @@ export default function OrderDTable({
 
                     <td className={cn(cell, 'whitespace-nowrap')}>
                       <span className="rounded border border-border/60 bg-bg-soft px-2 py-0.5 text-[10px] text-muted capitalize">
-                        {label(order.orderType)}
+                        {formatStatusLabel(order.orderType)}
                       </span>
                     </td>
 
@@ -285,7 +155,7 @@ export default function OrderDTable({
 
                     <td className={cn(cell, 'whitespace-nowrap')}>
                       <span className="rounded-full border border-border/60 px-2 py-0.5 text-[10px] uppercase tracking-wider text-muted">
-                        {label(order.status)}
+                        {formatStatusLabel(order.status)}
                       </span>
                     </td>
                   </tr>

@@ -1,5 +1,17 @@
 import type { AdminOrder } from '@/features/admin/types/orders';
 
+/** Statuses the API may return once an order has been fulfilled. */
+export const FULFILLED_STATUSES = [
+  'fulfilled',
+  'shipped',
+  'delivered',
+  'in_transit',
+];
+
+/** Turns an underscored status/slug into a readable label. */
+export const formatStatusLabel = (value?: string | null) =>
+  value ? value.replace(/_/g, ' ') : '—';
+
 export type NormalizedFulfillmentStatus =
   | 'unfulfilled'
   | 'shipped'
