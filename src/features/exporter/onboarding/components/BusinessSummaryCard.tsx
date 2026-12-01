@@ -18,7 +18,7 @@ export default function BusinessSummaryCard({ biz }: BusinessSummaryCardProps) {
             {biz.businessProfile.country}
           </div>
           <div className="text-[12px] text-[#9CA3AF] font-mono mt-1">
-            Anchor customer ·{/* {biz.businessProfile.} */}
+            Anchor customer · {biz.businessProfile.anchorCustomerId || '—'}
           </div>
         </div>
 

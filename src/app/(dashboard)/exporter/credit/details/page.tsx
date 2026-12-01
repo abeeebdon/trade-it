@@ -1,4 +1,4 @@
-import CreditDetail from '@/features/exporter/pages/CreditDetail';
+import CreditDetail from '@/features/exporter/credit/CreditDetail';
 const Page = () => {
   return <CreditDetail />;
 };

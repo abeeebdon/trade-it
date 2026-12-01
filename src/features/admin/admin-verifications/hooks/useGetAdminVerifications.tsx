@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   approveVerification,
+  getVerificationById,
   getVerificationQueue,
   rejectVerification,
 } from '../api/adminVerificationsApi';
@@ -10,6 +11,14 @@ export const useGetVerificationQueue = () => {
   return useQuery({
     queryKey: ['admin-verifications-queue'],
     queryFn: getVerificationQueue,
+  });
+};
+
+export const useGetVerificationById = (id?: string | number | null) => {
+  return useQuery({
+    queryKey: ['admin-verification', id],
+    queryFn: () => getVerificationById({ id: id as string | number }),
+    enabled: !!id,
   });
 };
 export const useApproveVerification = () => {

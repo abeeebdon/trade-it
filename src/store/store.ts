@@ -8,8 +8,8 @@ import {
 import { authReducer } from './auth/auth.slice';
 import { waitlistReducer } from './waitlist/waitlist.slice';
 import { ordersReducer } from './orders/orders.slice';
-import { onboardingReducer } from './onboarding/onboarding.slice';
 import { withdrawalAccountsReducer } from './withdrawalAccounts/withdrawalAccounts.slice';
+import { onboardingReducer } from './onboarding/onboarding.slice';
 import {
   FLUSH,
   PAUSE,
@@ -32,8 +32,8 @@ const appReducer = combineReducers({
   auth: authReducer,
   wait: waitlistReducer,
   orders: ordersReducer,
-  onboarding: onboardingReducer,
   withdrawalAccounts: withdrawalAccountsReducer,
+  onboarding: onboardingReducer,
 });
 
 const rootReducer = (

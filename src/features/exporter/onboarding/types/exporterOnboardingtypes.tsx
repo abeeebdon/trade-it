@@ -5,23 +5,6 @@ type AnchorAccounts = {
   usdVirtualAccount: string | null;
 };
 
-export type BusinessProfile = {
-  verificationId: string | null;
-  businessName: string;
-  businessType: string;
-  sector: string;
-  country: string;
-  contact_phone?: string;
-  contact_email?: string;
-  address?: string;
-  cacNumber?: string;
-  tin?: string;
-  director_name?: string;
-  bvn?: string;
-  nin?: string;
-  ein?: string;
-};
-
 type Verification = {
   kycStatus: string;
   kybStatus: string;
@@ -31,6 +14,57 @@ type Verification = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
 };
+export interface BusinessProfile {
+  verificationId: number;
+  businessName: string;
+  businessType: string;
+  sector: string;
+  country: string;
+  anchorCustomerId: string;
+  cacNumber: string;
+  tin: string;
+  ein: string;
+  directorName: string;
+  registrationType: string;
+  registrationDate: string;
+  industry: string;
+  businessDescription: string;
+  website: string;
+  mainAddressLine1: string;
+  mainAddressLine2: string;
+  mainCity: string;
+  mainState: string;
+  mainPostalCode: string;
+  mainCountryCode: string;
+  registeredAddressLine1: string;
+  registeredAddressLine2: string;
+  registeredCity: string;
+  registeredState: string;
+  registeredPostalCode: string;
+  registeredCountryCode: string;
+  officers: BusinessOfficer[];
+  submittedAt: string;
+}
+
+export interface BusinessOfficer {
+  id: number;
+  role: string;
+  firstName: string;
+  middleName: string;
+  lastName: string;
+  nationality: string;
+  dateOfBirth: string;
+  email: string;
+  phoneNumber: string;
+  title: string;
+  percentageOwned: number;
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  countryCode: string;
+}
 
 export interface OnboardingRespType {
   activeStep: string;
@@ -45,14 +79,41 @@ export interface OnboardingRespType {
 export interface BusinessProfilePayload {
   businessName: string;
   businessType: string;
-  country: string;
   sector: string;
-  contact_phone: string;
-  contact_email: string;
-  address: string;
-  cacNumber: string;
-  bvn: string;
-  tin: string;
-  ein: string;
-  director_name: string;
+  country: string;
+  anchorCustomerId?: string;
+  cacNumber?: string;
+  tin?: string;
+  ein?: string;
+  bvn?: string;
+  businessBvn?: string;
+
+  directorName?: string;
+  registrationType?: string;
+  registrationDate?: string;
+  industry?: string;
+  businessDescription?: string;
+  website?: string;
+  mainAddressLine1?: string;
+  mainAddressLine2?: string;
+  mainCity?: string;
+  mainState?: string;
+  mainPostalCode?: string;
+  mainCountryCode?: string;
+  registeredAddressLine1?: string;
+  registeredAddressLine2?: string;
+  registeredCity?: string;
+  registeredState?: string;
+  registeredPostalCode?: string;
+  registeredCountryCode?: string;
+  officers: BusinessOfficerPayload[];
 }
+
+export type BusinessOfficerPayload = Omit<
+  BusinessOfficer,
+  'id' | 'middleName' | 'addressLine2'
+> & {
+  middleName?: string;
+  addressLine2?: string;
+  bvn?: string;
+};

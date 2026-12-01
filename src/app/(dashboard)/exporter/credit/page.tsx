@@ -1,12 +1,7 @@
-import Credit from '@/features/exporter/pages/Credit';
+import Credit from '@/features/exporter/credit/Credit';
 
 const Page = () => {
-  // return <Credit />;
-  return (
-    <div className="flex items-center justify-center h-[40vh]">
-      <p className="text-lg text-primary font-medium">Coming soon</p>
-    </div>
-  );
+  return <Credit />;
 };
 
 export default Page;

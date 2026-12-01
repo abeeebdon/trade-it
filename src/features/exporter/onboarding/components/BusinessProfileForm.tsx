@@ -1,15 +1,13 @@
 'use client';
 
 import { ArrowRight } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import InputField from '@/components/form/InputFIeld';
 import CustomSelect from '@/components/form/CustomSelect';
 import { useGetProductCategories } from '../../hooks/useProducts';
 import { useMemo } from 'react';
-import { useDispatch } from 'react-redux';
-import { setOnboardingDetails } from '@/store/onboarding/onboarding.slice';
-import { useSubmitOnboardingDetails } from '../../hooks/useGetOnboarding';
+import { useSubmitOnboardingDetails } from '../hooks/useGetOnboarding';
 import { BusinessFormValues, businessSchema } from '../types/validation';
 import { countries } from './constants';
 import { OnboardingRespType } from '../types/exporterOnboardingtypes';
@@ -23,35 +21,29 @@ export default function BusinessProfileForm({
   setCurrentStep,
   biz,
 }: BusinessProfileFormProps) {
+  const businessProfile = biz.businessProfile;
   const defaultValues: BusinessFormValues = {
-    businessName: biz?.businessProfile?.businessName ?? '',
-    businessType: (biz?.businessProfile?.businessType === 'individual'
+    businessName: businessProfile?.businessName ?? '',
+    businessType: (businessProfile?.businessType === 'individual'
       ? 'individual'
       : 'business') as 'business' | 'individual',
-    country: biz?.businessProfile?.country ?? 'Nigeria',
-    sector: biz?.businessProfile?.sector ?? 'fashion',
-    contact_phone: biz?.businessProfile?.contact_phone ?? '',
-    contact_email: biz?.businessProfile?.contact_email ?? '',
-    address: biz?.businessProfile?.address ?? '',
-    cacNumber: biz?.businessProfile?.cacNumber ?? '',
-    tin: biz?.businessProfile?.tin ?? '',
-    director_name: biz?.businessProfile?.director_name ?? '',
-    bvn: biz?.businessProfile?.bvn ?? '',
-    nin: biz?.businessProfile?.nin ?? '',
-    ein: biz?.businessProfile?.ein ?? '',
+    country: businessProfile?.country ?? 'Nigeria',
+    sector: businessProfile?.sector ?? '',
+    cacNumber: businessProfile?.cacNumber ?? '',
+    tin: businessProfile?.tin ?? '',
+    directorName: businessProfile?.directorName ?? '',
+    ein: businessProfile?.ein ?? '',
   };
 
   const {
     register,
     handleSubmit,
-    watch,
     control,
     formState: { errors },
   } = useForm<BusinessFormValues>({
     resolver: zodResolver(businessSchema),
     defaultValues,
   });
-  const dispatch = useDispatch();
   const { data } = useGetProductCategories();
   const SECTORS = useMemo(() => {
     return data
@@ -61,21 +53,46 @@ export default function BusinessProfileForm({
         }))
       : [];
   }, [data]);
-  const country = watch('country');
-  const businessType = watch('businessType');
+  const country = useWatch({ control, name: 'country' });
+  const businessType = useWatch({ control, name: 'businessType' });
 
   const isNigeriaBusiness =
     country === 'Nigeria' && businessType === 'business';
 
-  const isNigeriaIndividual =
-    country === 'Nigeria' && businessType === 'individual';
-
   const isUS = country === 'United States';
-  // const { mutate } = useSubmitOnboardingDetails();
+  const { mutate, isPending } = useSubmitOnboardingDetails({
+    successMessage: 'Business profile created successfully',
+  });
   const onSubmit = (data: BusinessFormValues) => {
-    dispatch(setOnboardingDetails(data));
-    setCurrentStep(2);
-    // mutate({ data });
+    mutate(
+      {
+        data: {
+          ...data,
+          // Officers come from the stored business profile; ids are server-owned.
+          officers: (businessProfile?.officers ?? []).map((officer) => ({
+            role: officer.role,
+            firstName: officer.firstName,
+            middleName: officer.middleName,
+            lastName: officer.lastName,
+            nationality: officer.nationality,
+            dateOfBirth: officer.dateOfBirth,
+            email: officer.email,
+            phoneNumber: officer.phoneNumber,
+            title: officer.title,
+            percentageOwned: officer.percentageOwned,
+            addressLine1: officer.addressLine1,
+            addressLine2: officer.addressLine2,
+            city: officer.city,
+            state: officer.state,
+            postalCode: officer.postalCode,
+            countryCode: officer.countryCode,
+          })),
+        },
+      },
+      {
+        onSuccess: () => setCurrentStep(2),
+      },
+    );
   };
 
   return (
@@ -119,29 +136,6 @@ export default function BusinessProfileForm({
           options={SECTORS}
         />
 
-        <InputField
-          label="Contact phone"
-          placeholder="+234 801 234 5678"
-          {...register('contact_phone')}
-          error={errors.contact_phone?.message}
-        />
-
-        <InputField
-          label="Contact email"
-          type="email"
-          {...register('contact_email')}
-          error={errors.contact_email?.message}
-        />
-
-        <div className="md:col-span-2">
-          <InputField
-            label="Address"
-            placeholder="Street, City, State"
-            {...register('address')}
-            error={errors.address?.message}
-          />
-        </div>
-
         {isNigeriaBusiness && (
           <>
             <InputField
@@ -159,25 +153,8 @@ export default function BusinessProfileForm({
 
             <InputField
               label="Director Name"
-              {...register('director_name')}
-              error={errors.director_name?.message}
-            />
-          </>
-        )}
-
-        {isNigeriaIndividual && (
-          <>
-            <InputField
-              label="BVN (11 digits)"
-              maxLength={11}
-              {...register('bvn')}
-              error={errors.bvn?.message}
-            />
-
-            <InputField
-              label="NIN"
-              {...register('nin')}
-              error={errors.nin?.message}
+              {...register('directorName')}
+              error={errors.directorName?.message}
             />
           </>
         )}
@@ -194,7 +171,8 @@ export default function BusinessProfileForm({
 
       <button
         type="submit"
-        className="helix-btn-primary inline-flex items-center gap-2"
+        disabled={isPending}
+        className="helix-btn-primary inline-flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
       >
         Continue <ArrowRight size={14} />
       </button>

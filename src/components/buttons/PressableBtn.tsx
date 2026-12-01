@@ -4,12 +4,14 @@ import { motion } from 'motion/react';
 import { ReactNode } from 'react';
 
 interface PressableBtnProps {
-  title: string;
+  title?: string;
   className?: string;
   handleClick: () => void;
   leftComponent?: ReactNode;
   rightComponent?: ReactNode;
   loading?: boolean;
+  disabled?: boolean;
+  ariaLabel?: string;
 }
 const PressableBtn = ({
   title,
@@ -18,15 +20,19 @@ const PressableBtn = ({
   leftComponent,
   rightComponent,
   loading = false,
+  disabled = false,
+  ariaLabel,
   ...props
 }: PressableBtnProps) => {
   return (
     <motion.button
       {...props}
       whileHover={{ scale: 1.05 }}
-      disabled={loading}
+      disabled={loading || disabled}
       whileTap={{ scale: 0.85 }}
       onClick={handleClick}
+      aria-label={ariaLabel}
+      title={ariaLabel}
       className={cn('inline-flex items-center gap-2', className)}
     >
       {loading ? (

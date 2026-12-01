@@ -1,103 +1,49 @@
 'use client';
 
-import { useMemo } from 'react';
-import { useAppDispatch, useAppSelector } from '@/hooks/store/store';
-import {
-  selectOnboarding,
-  setOnboardingStep,
-} from '@/store/onboarding/onboarding.slice';
-import type { KycForm, OnboardingStep } from '../../types/exporter';
-import { useGetExporterOnboardingDetails } from '../../hooks/useGetOnboarding';
+import type { OnboardingStep } from '../../types/exporter';
+import { useGetExporterOnboardingDetails } from '../hooks/useGetOnboarding';
 import { Loading } from '@/components/loading';
 import OnboardingStepper from '../components/OnboardingStepper';
-import BusinessProfileForm from '../components/BusinessProfileForm';
-import KycKybForm from '../components/KycKybForm';
-import BusinessSummaryCard from '../components/BusinessSummaryCard';
-import VerificationApprovedCard from '../components/VerificationApprovedCard';
-
-function NoticeCard({ children }: { children: React.ReactNode }) {
-  return (
-    <article className="helix-card p-5 border-[#C9922A]/30 bg-[#C9922A]/5">
-      <div className="text-[13px] text-muted leading-relaxed">{children}</div>
-    </article>
-  );
-}
-
-function UnderReviewCard() {
-  return (
-    <NoticeCard>
-      <b>Documents submitted.</b> JompShop and Anchor are reviewing your
-      submission. You will be notified once approved. This typically takes 1–2
-      business days.
-    </NoticeCard>
-  );
-}
-
-function AwaitingKycCard() {
-  return (
-    <NoticeCard>
-      <b>Kindly complete your KYC/KYB documents.</b> JompShop will then review
-      your submission. You will be notified once approved, this typically takes
-      1–2 business days.
-    </NoticeCard>
-  );
-}
+import PersonalDetailsStep from '../components/steps/PersonalDetailsStep';
+import BusinessProfileStep from '../components/steps/BusinessProfileStep';
+import AccountsDetailsStep from '../components/steps/AccountsDetailsStep';
+import { useAppDispatch, useAppSelector } from '@/hooks/store/store';
+import {
+  selectOnboardingStep,
+  setOnboardingStep,
+} from '@/store/onboarding/onboarding.slice';
 
 export default function Onboarding() {
-  const dispatch = useAppDispatch();
-  const {
-    businessProfile,
-    kycProfile,
-    currentStep: savedStep,
-  } = useAppSelector(selectOnboarding);
   const { data, isPending } = useGetExporterOnboardingDetails();
+  const dispatch = useAppDispatch();
+  const currentStep = useAppSelector(selectOnboardingStep);
 
   // One status drives every branch below.
   const status = data?.verification?.overallStatus;
   const isUnderReview = status === 'under_review';
   const isApproved = status === 'approved';
-  const hasSubmittedKyc = isUnderReview || isApproved;
 
-  // 1 → no business profile, 2 → awaiting KYC/KYB, 3 → submitted.
-  const maxStep = hasSubmittedKyc ? 3 : businessProfile ? 2 : 1;
-  // A persisted step can outlive the data it was based on, so clamp it.
-  const currentStep = Math.min(savedStep, maxStep);
-
-  const goToStep = (n: number) => dispatch(setOnboardingStep(n));
+  // 1 → no business profile, 2 → awaiting KYC/KYB, 3 → submitted, 4 → approved.
+  const officers = data?.businessProfile?.officers ?? [];
+  const businessProfile = data?.businessProfile;
+  const hasOfficers = officers.length > 0;
+  const hasBusinessProfile = Boolean(businessProfile?.businessName);
 
   const handleStepClick = (n: number) => {
-    if (n > maxStep) return;
-    goToStep(n);
+    dispatch(setOnboardingStep(n));
   };
-
-  const kycInitialValues = useMemo<KycForm>(
-    () => ({
-      bvn: kycProfile?.bvn ?? '',
-      nin: kycProfile?.nin ?? '',
-      cac_number: kycProfile?.cac_number ?? '',
-      tin: kycProfile?.tin ?? '',
-      director_name: kycProfile?.director_name ?? '',
-      docs: [],
-    }),
-    [kycProfile],
-  );
 
   const steps: OnboardingStep[] = [
     {
-      n: 1,
+      label: 'Personal Details',
+      done: hasOfficers,
+    },
+    {
       label: 'Business Profile',
-      done: Boolean(businessProfile),
+      done: hasBusinessProfile,
     },
+
     {
-      n: 2,
-      label:
-        data?.businessProfile?.businessType === 'individual'
-          ? 'KYC Documents'
-          : 'KYB Documents',
-      done: hasSubmittedKyc,
-    },
-    {
-      n: 3,
       label: 'Accounts Details',
       done: isApproved,
     },
@@ -108,7 +54,7 @@ export default function Onboarding() {
       <OnboardingStepper
         steps={steps}
         currentStep={currentStep}
-        maxStep={maxStep}
+        maxStep={5}
         setCurrentStep={handleStepClick}
       />
 
@@ -120,34 +66,28 @@ export default function Onboarding() {
         ) : (
           <>
             {currentStep === 1 && (
-              <BusinessProfileForm setCurrentStep={goToStep} biz={data} />
+              <PersonalDetailsStep
+                officers={officers}
+                onNext={() => handleStepClick(2)}
+              />
             )}
 
             {currentStep === 2 && (
-              <>
-                <BusinessSummaryCard biz={data} />
-
-                {!isApproved &&
-                  (isUnderReview ? (
-                    <UnderReviewCard />
-                  ) : (
-                    <KycKybForm
-                      biz={data}
-                      initialValues={kycInitialValues}
-                      onSubmit={() => goToStep(3)}
-                    />
-                  ))}
-              </>
+              <BusinessProfileStep
+                biz={data}
+                isApproved={isApproved}
+                isUnderReview={isUnderReview}
+                onSubmit={() => handleStepClick(3)}
+              />
             )}
 
-            {currentStep === 3 &&
-              (isApproved ? (
-                <VerificationApprovedCard biz={data} />
-              ) : isUnderReview ? (
-                <UnderReviewCard />
-              ) : (
-                <AwaitingKycCard />
-              ))}
+            {currentStep === 3 && (
+              <AccountsDetailsStep
+                biz={data}
+                isApproved={isApproved}
+                isUnderReview={isUnderReview}
+              />
+            )}
           </>
         )}
       </section>

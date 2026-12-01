@@ -86,6 +86,8 @@ export const APIENDPOINTSTWO = {
   ADMIN_USERS_RESET_MFA: (id: number) => `/v1/Admin/users/${id}/reset-mfa`,
 
   ADMIN_VERIFICATION_QUEUE: '/v1/AdminVerification/queue',
+  ADMIN_VERIFICATION_BY_ID: (id: string | number) =>
+    `/v1/AdminVerification/${id}`,
   ADMIN_VERIFICATION_APPROVE: (id: string | number) =>
     `/v1/AdminVerification/${id}/approve-provision`,
   ADMIN_VERIFICATION_REJECT: (id: string | number) =>

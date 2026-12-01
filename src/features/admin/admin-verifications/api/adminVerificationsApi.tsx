@@ -1,6 +1,9 @@
 import api from '@/configs/api-config';
 import { APIENDPOINTSTWO } from '@/configs/api-urls';
-import { ApproveVerificationPayload } from '../types/verifications';
+import {
+  ApproveVerificationPayload,
+  VerificationDetailsResp,
+} from '../../types/verifications';
 import { toast } from 'sonner';
 
 export const getVerificationQueue = async () => {
@@ -10,6 +13,15 @@ export const getVerificationQueue = async () => {
   } catch (error) {
     throw error;
   }
+};
+
+export const getVerificationById = async ({
+  id,
+}: {
+  id: string | number;
+}): Promise<VerificationDetailsResp> => {
+  const response = await api.get(APIENDPOINTSTWO.ADMIN_VERIFICATION_BY_ID(id));
+  return response.data.data;
 };
 export const approveVerification = async ({
   id,

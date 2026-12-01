@@ -1,4 +1,4 @@
-import AdminVerifications from '@/features/admin/pages/Verifications';
+import AdminVerifications from '@/features/admin/admin-verifications/pages/Verifications';
 
 const page = () => {
   return <AdminVerifications />;

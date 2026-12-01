@@ -1,9 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { HandCoins } from 'lucide-react';
 import { toast } from 'sonner';
-import { useHeader } from '@/context/HeaderContext';
 import CreditPartnerBanner from '../components/CreditPartnerBanner';
 import CreditEligibilityGrid from '../components/CreditEligibilityGrid';
 import CreditApplicationsTable from '../components/CreditApplicationsTable';
@@ -14,10 +11,9 @@ import {
   mockCreditApplications,
   mockCreditEligibility,
 } from '../components/data';
+import { useState } from 'react';
 
 export default function Credit() {
-  const { setHeader } = useHeader();
-
   const [eligibility] = useState<CreditEligibility | null>(
     mockCreditEligibility,
   );
@@ -27,26 +23,6 @@ export default function Credit() {
   );
 
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    setHeader({
-      title: 'Business Credit',
-      kicker: 'JompStart Digital · Export Financing',
-
-      action: eligibility?.eligible ? (
-        <button
-          onClick={() => setOpen(true)}
-          className="helix-btn-primary inline-flex items-center gap-2"
-          data-testid="apply-credit-btn"
-        >
-          <HandCoins size={16} />
-          Apply for credit
-        </button>
-      ) : null,
-    });
-
-    return () => setHeader(null);
-  }, [eligibility, setHeader]);
 
   const handleSubmitApplication = (payload: {
     amount: number;
@@ -93,12 +69,27 @@ export default function Credit() {
   }
 
   return (
-    <>
-      <CreditPartnerBanner />
+    <div className="relative min-h-[70vh]">
+      {/* Blurred page preview */}
+      <div className="pointer-events-none select-none blur-xs opacity-70">
+        <CreditPartnerBanner />
+        <CreditEligibilityGrid elig={eligibility} />
+        <CreditApplicationsTable applications={applications} />
+      </div>
 
-      <CreditEligibilityGrid elig={eligibility} />
-
-      <CreditApplicationsTable applications={applications} />
+      {/* Coming soon overlay */}
+      <div className="absolute inset-0 z-10 flex h-fit justify-center items-center p-4">
+        <div className="helix-card w-full max-w-md p-8 text-center shadow">
+          <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-[11px] font-medium uppercase tracking-widest text-primary">
+            Coming soon
+          </span>
+          <h2 className="helix-h2 mt-4">Credit is almost here</h2>
+          <p className="mt-2 text-sm text-muted">
+            We&apos;re putting the finishing touches on exporter credit. Check
+            back soon to view your eligibility and apply.
+          </p>
+        </div>
+      </div>
 
       {open && (
         <ApplyCreditModal
@@ -107,6 +98,6 @@ export default function Credit() {
           onSubmit={handleSubmitApplication}
         />
       )}
-    </>
+    </div>
   );
 }

@@ -563,16 +563,35 @@ export type BusinessForm = {
 };
 
 export type KycForm = {
-  bvn: string;
-  nin: string;
-  cac_number: string;
+  directorName: string;
+  businessName: string;
+  businessType: string;
+  businessDescription: string;
+  sector: string;
+  country: string;
+  registrationType: string;
+  registrationDate: string;
+  industry: string;
+  cacNumber: string;
   tin: string;
-  director_name: string;
-  docs: string[];
+  ein: string;
+  bvn: string;
+  website: string;
+  mainAddressLine1: string;
+  mainAddressLine2: string;
+  mainCity: string;
+  mainState: string;
+  mainPostalCode: string;
+  mainCountryCode: string;
+  registeredAddressLine1: string;
+  registeredAddressLine2: string;
+  registeredCity: string;
+  registeredState: string;
+  registeredPostalCode: string;
+  registeredCountryCode: string;
 };
 
 export type OnboardingStep = {
-  n: number;
   label: string;
   done: boolean;
 };

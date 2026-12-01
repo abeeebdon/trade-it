@@ -7,7 +7,7 @@ import { VerificationCardPRops } from '../types/verifications';
 import {
   useApproveVerification,
   useRejectVerification,
-} from '../hooks/useGetAdminVerifications';
+} from '../admin-verifications/hooks/useGetAdminVerifications';
 
 const VerificationCard = ({ b }: VerificationCardPRops) => {
   const [note, setNote] = useState('');
