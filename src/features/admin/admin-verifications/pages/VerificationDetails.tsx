@@ -1,6 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { Check, X } from 'lucide-react';
 import { formatDateTime } from '@/lib/func';
 import { StatusPill } from '@/features/shops/components/StatusPill';
 import BackButton from '@/components/buttons/BackButton';
@@ -8,6 +10,9 @@ import { Loading } from '@/components/loading';
 import DetailSection from '@/components/custom/DetailSection';
 import DetailField from '@/components/custom/DetailField';
 import { useGetVerificationById } from '../hooks/useGetAdminVerifications';
+import VerificationActionModal, {
+  type VerificationAction,
+} from '../components/VerificationActionModal';
 
 const formatAddress = (
   line1?: string,
@@ -26,6 +31,7 @@ const formatAddress = (
 const AdminVerificationDetails = () => {
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
+  const [action, setAction] = useState<VerificationAction | null>(null);
   const {
     data: verification,
     isPending,
@@ -108,6 +114,9 @@ const AdminVerificationDetails = () => {
 
   const officers = verification.officers ?? [];
 
+  const isFinalised =
+    verification.status === 'approved' || verification.status === 'rejected';
+
   return (
     <main className="w-full">
       <article className="space-y-6">
@@ -126,29 +135,52 @@ const AdminVerificationDetails = () => {
               <StatusPill status={verification.kybStatus} />
             </div>
           </div>
-          <div className="space-y-1 text-[12px] text-muted sm:text-right">
-            <p>
-              Submitted:{' '}
-              <span className="text-text">
-                {formatDateTime(verification.submittedAt)}
-              </span>
-            </p>
-            <p>
-              Reviewed:{' '}
-              <span className="text-text">
-                {verification.reviewedAt
-                  ? formatDateTime(verification.reviewedAt)
-                  : '—'}
-              </span>
-            </p>
-            <p>
-              Provisioned:{' '}
-              <span className="text-text">
-                {verification.provisionedAt
-                  ? formatDateTime(verification.provisionedAt)
-                  : '—'}
-              </span>
-            </p>
+
+          <div className="flex flex-col gap-3 sm:items-end">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setAction('reject')}
+                disabled={isFinalised}
+                className="helix-btn-secondary inline-flex items-center gap-2 border-danger! text-danger! text-[12px] px-3.5 py-2 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <X size={14} /> Reject
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAction('approve')}
+                disabled={isFinalised}
+                className="helix-btn-primary inline-flex items-center gap-2 text-[12px] px-3.5 py-2 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Check size={14} /> Approve
+              </button>
+            </div>
+
+            <div className="space-y-1 text-[12px] text-muted sm:text-right">
+              <p>
+                Submitted:{' '}
+                <span className="text-text">
+                  {formatDateTime(verification.submittedAt)}
+                </span>
+              </p>
+              <p>
+                Reviewed:{' '}
+                <span className="text-text">
+                  {verification.reviewedAt
+                    ? formatDateTime(verification.reviewedAt)
+                    : '—'}
+                </span>
+              </p>
+              <p>
+                Provisioned:{' '}
+                <span className="text-text">
+                  {verification.provisionedAt
+                    ? formatDateTime(verification.provisionedAt)
+                    : '—'}
+                </span>
+              </p>
+            </div>
           </div>
         </section>
 
@@ -312,6 +344,14 @@ const AdminVerificationDetails = () => {
           </div>
         </DetailSection>
       </article>
+
+      {action && (
+        <VerificationActionModal
+          verification={verification}
+          action={action}
+          onClose={() => setAction(null)}
+        />
+      )}
     </main>
   );
 };

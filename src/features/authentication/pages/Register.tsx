@@ -4,9 +4,10 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { RegisterFormValues, registerSchema } from '../components/validation';
 import InputField from '@/components/form/InputFIeld';
+import CustomSelect from '@/components/form/CustomSelect';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { ROLES } from '../components/data';
+import { COUNTRY_OPTIONS, ROLES } from '../components/data';
 import Loader from '@/components/buttons/Loader';
 import { motion } from 'motion/react';
 import { registerApi } from '../api/auth';
@@ -29,21 +30,31 @@ export default function Register() {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
       role: role?.value,
+      country: 'Nigeria',
     },
   });
 
   const onSubmit = async (data: RegisterFormValues) => {
+    const fullName = [data.firstName, data.middleName, data.lastName]
+      .filter(Boolean)
+      .join(' ');
+
     const postData = {
-      fullName: data.name,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      middleName: data.middleName ?? '',
+      fullName,
       email: data.email,
+      country: data.country,
       password: data.password,
+      confirmPassword: data.confirmPassword,
       customerTypeIds: [userRole?.id ?? 1],
-      countryId: 1,
     };
     setLoading(true);
     try {
@@ -83,22 +94,51 @@ export default function Register() {
         className="mt-7 space-y-4"
         data-testid="register-form"
       >
-        {/* NAME */}
+        {/* NAMES */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <InputField
+            label="First name"
+            placeholder="John"
+            {...register('firstName')}
+            error={errors.firstName?.message}
+            name="firstName"
+          />
+
+          <InputField
+            label="Last name"
+            placeholder="Doe"
+            {...register('lastName')}
+            error={errors.lastName?.message}
+            name="lastName"
+          />
+        </div>
+
         <InputField
-          label="Full name"
-          placeholder="John Doe"
-          {...register('name')}
-          error={errors.name?.message}
-          name="name"
+          label="Middle name"
+          placeholder="Optional"
+          {...register('middleName')}
+          error={errors.middleName?.message}
+          name="middleName"
         />
 
         {/* EMAIL */}
         <InputField
           label="Email"
+          type="email"
           placeholder="you@company.com"
           {...register('email')}
           error={errors.email?.message}
           name="email"
+        />
+
+        {/* COUNTRY */}
+        <CustomSelect
+          label="Country"
+          name="country"
+          control={control}
+          placeholder="Select country"
+          options={COUNTRY_OPTIONS}
+          error={errors.country?.message}
         />
 
         {/* PASSWORD */}
@@ -109,6 +149,15 @@ export default function Register() {
           {...register('password')}
           error={errors.password?.message}
           name="password"
+        />
+
+        <InputField
+          label="Confirm password"
+          type="password"
+          placeholder="••••••••"
+          {...register('confirmPassword')}
+          error={errors.confirmPassword?.message}
+          name="confirmPassword"
         />
 
         {/* ROLE */}

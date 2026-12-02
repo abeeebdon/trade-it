@@ -9,6 +9,27 @@ export interface RoleType {
   Icon: LucideIcon;
   pill: string;
 }
+
+export const COUNTRY_OPTIONS = [
+  'Nigeria',
+  'Ghana',
+  'Kenya',
+  'South Africa',
+  'Egypt',
+  'Ethiopia',
+  'Tanzania',
+  'Uganda',
+  'Rwanda',
+  'Senegal',
+  "Côte d'Ivoire",
+  'Cameroon',
+  'United States',
+  'United Kingdom',
+  'Canada',
+  'United Arab Emirates',
+  'China',
+  'India',
+].map((country) => ({ label: country, value: country }));
 export const ROLES: RoleType[] = [
   {
     value: 'consumer',

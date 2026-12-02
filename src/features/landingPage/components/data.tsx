@@ -27,6 +27,7 @@ import {
   Car,
   DollarSignIcon,
   Radical,
+  Users,
 } from 'lucide-react';
 
 export const helixCards = [
@@ -155,8 +156,8 @@ export const NAV: {
       label: 'Financial Overview',
       icon: DollarSign,
     },
-    { to: '/admin/waitlist', label: 'Waitlist', icon: BookAIcon },
     { to: '/admin/users', label: 'Users', icon: User },
+    { to: '/admin/customers', label: 'Customers', icon: Users },
     { to: '/admin/management', label: 'Management', icon: Cone },
   ],
 
