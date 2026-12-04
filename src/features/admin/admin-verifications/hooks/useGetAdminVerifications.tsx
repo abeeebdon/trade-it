@@ -24,12 +24,18 @@ export const useGetVerificationById = (id?: string | number | null) => {
 export const useApproveVerification = () => {
   return useMutation({
     mutationFn: approveVerification,
-    onSuccess: () => invalidateQueries(['admin-verifications-queue']),
+    onSuccess: () => {
+      invalidateQueries(['admin-verifications-queue']);
+      invalidateQueries(['admin-verification']);
+    },
   });
 };
 export const useRejectVerification = () => {
   return useMutation({
     mutationFn: rejectVerification,
-    onSuccess: () => invalidateQueries(['admin-verifications-queue']),
+    onSuccess: () => {
+      invalidateQueries(['admin-verifications-queue']);
+      invalidateQueries(['admin-verification']);
+    },
   });
 };

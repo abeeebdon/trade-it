@@ -1,7 +1,9 @@
 export interface RegisterPostData {
-  fullName: string;
+  firstName?: string;
+  lastName?: string;
+  middleName?: string;
   email: string;
   password: string;
   customerTypeIds: number[];
-  countryId: number;
+  countryId?: number | string;
 }
