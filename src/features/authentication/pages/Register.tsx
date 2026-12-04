@@ -41,20 +41,14 @@ export default function Register() {
   });
 
   const onSubmit = async (data: RegisterFormValues) => {
-    const fullName = [data.firstName, data.middleName, data.lastName]
-      .filter(Boolean)
-      .join(' ');
-
     const postData = {
       firstName: data.firstName,
       lastName: data.lastName,
       middleName: data.middleName ?? '',
-      fullName,
       email: data.email,
-      country: data.country,
+      countryId: 4,
       password: data.password,
-      confirmPassword: data.confirmPassword,
-      customerTypeIds: [userRole?.id ?? 1],
+      customerTypeIds: [2], // for exporter alone
     };
     setLoading(true);
     try {

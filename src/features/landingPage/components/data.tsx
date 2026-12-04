@@ -151,11 +151,7 @@ export const NAV: {
 
     { to: '/admin/help', label: 'Help & FAQs', icon: Hand },
 
-    {
-      to: '/admin/finance',
-      label: 'Financial Overview',
-      icon: DollarSign,
-    },
+    { to: '/admin/finance', label: 'Finance', icon: DollarSign },
     { to: '/admin/users', label: 'Users', icon: User },
     { to: '/admin/customers', label: 'Customers', icon: Users },
     { to: '/admin/management', label: 'Management', icon: Cone },

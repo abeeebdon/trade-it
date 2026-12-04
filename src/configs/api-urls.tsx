@@ -80,6 +80,9 @@ export const APIENDPOINTSTWO = {
   ADMIN_ADMINS: '/v1/Admin/admins',
   ADMIN_USERS: '/v1/Admin/users',
   ADMIN_PRODUCTS: '/v1/Admin/products',
+  ADMIN_SHOPIFY_CUSTOMERS: '/v1/AdminShopify/customers',
+  ADMIN_SHOPIFY_CUSTOMER_BY_ID: (id: string) =>
+    `/v1/AdminShopify/customers/${id}`,
 
   ADMIN_USERS_ACTIVATE: (id: number) => `/v1/Admin/users/${id}/activate`,
   ADMIN_USERS_SUSPEND: (id: number) => `/v1/Admin/users/${id}/suspend`,

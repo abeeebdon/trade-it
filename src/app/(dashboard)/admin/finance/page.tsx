@@ -1,7 +1,7 @@
-import AdminOverview from '@/features/admin/pages/Overview';
+import FinanceManagementPage from '@/features/admin/finance/pages/FinanceManagementPage';
 
 const page = () => {
-  return <AdminOverview />;
+  return <FinanceManagementPage />;
 };
 
 export default page;

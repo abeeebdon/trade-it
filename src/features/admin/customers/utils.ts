@@ -1,4 +1,29 @@
-import type { Customer } from './types';
+import type { Customer, ShopifyCustomer } from './types';
+
+export const isCustomerSubscribed = (customer: ShopifyCustomer) =>
+  customer.emailMarketingConsent === 'SUBSCRIBED';
+
+/** Formats a Shopify amount string using the customer's currency code. */
+export const formatCustomerAmount = (
+  amount: string | number | null | undefined,
+  currencyCode = 'USD',
+) => {
+  const value = Number(amount) || 0;
+
+  try {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: currencyCode || 'USD',
+      maximumFractionDigits: 2,
+    }).format(value);
+  } catch {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 2,
+    }).format(value);
+  }
+};
 
 const CSV_HEADER = [
   'Customer name',
