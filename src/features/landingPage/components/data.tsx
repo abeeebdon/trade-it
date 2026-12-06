@@ -142,19 +142,18 @@ export const NAV: {
     { to: '/admin/verifications', label: 'Verifications', icon: ShieldCheck },
     { to: '/admin/products', label: 'Products', icon: Package },
     { to: '/admin/orders', label: 'Orders', icon: ShoppingBasket },
-    { to: '/admin/tracking_id', label: 'Tracking ID', icon: Radical },
-    { to: '/admin/delivery', label: 'Delivery Management', icon: Car },
-    { to: '/admin/disputes', label: 'Disputes', icon: RefreshCw },
     { to: '/admin/categories', label: 'Categories', icon: Lightbulb },
-    { to: '/admin/listings', label: 'Listings', icon: ListCheck },
-    { to: '/admin/credit', label: 'JompStart Credit', icon: HandCoins },
-
-    { to: '/admin/help', label: 'Help & FAQs', icon: Hand },
 
     { to: '/admin/finance', label: 'Finance', icon: DollarSign },
     { to: '/admin/users', label: 'Users', icon: User },
     { to: '/admin/customers', label: 'Customers', icon: Users },
     { to: '/admin/management', label: 'Management', icon: Cone },
+    { to: '/admin/credit', label: 'JompStart Credit', icon: HandCoins },
+    { to: '/admin/listings', label: 'Listings', icon: ListCheck },
+    { to: '/admin/help', label: 'Help & FAQs', icon: Hand },
+    { to: '/admin/tracking_id', label: 'Tracking ID', icon: Radical },
+    { to: '/admin/delivery', label: 'Delivery Management', icon: Car },
+    { to: '/admin/disputes', label: 'Disputes', icon: RefreshCw },
   ],
 
   super_admin: [

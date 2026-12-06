@@ -1,25 +1,37 @@
 import { useMemo } from 'react';
 
+import type { AdminUserResponseType } from '../../types/adminuserTypes';
 import {
   DUMMY_FINANCE_USERS,
   getDummyFinanceUser,
   getDummyVerification,
 } from '../data/financeDummy';
+import { getDummyFinanceOrders } from '../data/financeOrders';
+import { summarizeOrders } from '../lib/financeCalculations';
+import type { FinanceRecord } from '../types/finance';
 
 const noop = () => {};
 
+/** Attaches the exporter's total revenue (non-refunded sales) for the table. */
+const withRevenue = (user: AdminUserResponseType): FinanceRecord => ({
+  ...user,
+  totalRevenue: summarizeOrders(getDummyFinanceOrders(user.id)).totalSales,
+});
+
 /** Lists dummy finance records, filtered by name/email. */
 export const useGetFinances = (search = '') => {
-  const data = useMemo(() => {
+  const data = useMemo<FinanceRecord[]>(() => {
     const query = search.trim().toLowerCase();
 
-    if (!query) return DUMMY_FINANCE_USERS;
+    const matches = query
+      ? DUMMY_FINANCE_USERS.filter(
+          (user) =>
+            user.fullName.toLowerCase().includes(query) ||
+            user.email.toLowerCase().includes(query),
+        )
+      : DUMMY_FINANCE_USERS;
 
-    return DUMMY_FINANCE_USERS.filter(
-      (user) =>
-        user.fullName.toLowerCase().includes(query) ||
-        user.email.toLowerCase().includes(query),
-    );
+    return matches.map(withRevenue);
   }, [search]);
 
   return {

@@ -8,6 +8,14 @@
  * - `FinancePayout.status` tracks the payout to the exporter.
  */
 
+import type { AdminUserResponseType } from '../../types/adminuserTypes';
+
+/** A finance list row: the exporter account plus revenue derived from orders. */
+export interface FinanceRecord extends AdminUserResponseType {
+  /** Total sales across non-refunded orders. */
+  totalRevenue: number;
+}
+
 export type FinanceOrderStatus =
   | 'pending'
   | 'paid'
