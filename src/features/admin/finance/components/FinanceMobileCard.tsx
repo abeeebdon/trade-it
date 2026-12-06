@@ -1,14 +1,10 @@
 import Link from 'next/link';
 import { Eye } from 'lucide-react';
-import { formatDateToMM } from '@/lib/func';
-import type { AdminUserResponseType } from '../../types/adminuserTypes';
+import { formatDateToMM, formatUSD } from '@/lib/func';
+import type { FinanceRecord } from '../types/finance';
 import { FinanceAccountStatusPill } from './FinanceAccountStatusPill';
 
-export function FinanceMobileCard({
-  record,
-}: {
-  record: AdminUserResponseType;
-}) {
+export function FinanceMobileCard({ record }: { record: FinanceRecord }) {
   return (
     <article className="helix-card p-4 space-y-3">
       <div className="flex items-start justify-between gap-3">
@@ -37,7 +33,14 @@ export function FinanceMobileCard({
         <FinanceAccountStatusPill suspended={record.isSuspended} />
       </div>
 
-      <div className="flex items-center justify-between border-t border-border/60 pt-3">
+      <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-3">
+        <div>
+          <p className="helix-label">Total revenue</p>
+          <p className="font-mono text-[13px] text-text">
+            {formatUSD(record.totalRevenue)}
+          </p>
+        </div>
+
         <div>
           <p className="helix-label">MFA</p>
           <p className="font-mono text-[13px] text-text">

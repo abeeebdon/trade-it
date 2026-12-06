@@ -1,50 +1,37 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Send } from 'lucide-react';
 
 import BackButton from '@/components/buttons/BackButton';
 import { Loading } from '@/components/loading';
-import DetailSection from '@/components/custom/DetailSection';
-import DetailField from '@/components/custom/DetailField';
 import { StatusPill } from '@/features/shops/components/StatusPill';
-import { cn } from '@/lib/cn';
-import { formatDateToMM, formatDateTime, formatUSD } from '@/lib/func';
-import { useHeader } from '@/context/HeaderContext';
+import { formatDateTime, formatUSD } from '@/lib/func';
 
-import { useGetFinanceDetails } from '../hooks/useFinance';
+import type { AdminUserResponseType } from '../../types/adminuserTypes';
+import type { VerificationDetailsResp } from '../../types/verifications';
+
 import { FinanceAccountStatusPill } from '../components/FinanceAccountStatusPill';
+import { FinanceOrdersTable } from '../components/FinanceOrdersTable';
 import InitiateFinancePaymentModal from '../components/InitiateFinancePaymentModal';
+import { PayoutHistoryTable } from '../components/PayoutHistoryTable';
+import { getDummyFinanceOrders } from '../data/financeOrders';
 import { getDummyFinancePayoutAccount } from '../data/financePayoutAccount';
-import { getDummyFinanceSales } from '../data/financeSales';
-
-const formatAddress = (...parts: (string | undefined)[]) =>
-  parts.filter(Boolean).join(', ');
+import { getDummyFinancePayouts } from '../data/financePayouts';
+import { useGetFinanceDetails } from '../hooks/useFinance';
+import {
+  buildExporterFinanceOverview,
+  calculateSystemPayable,
+} from '../lib/financeCalculations';
+import type { FinancePayout } from '../types/finance';
 
 const FinanceDetailsPage = () => {
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
-  const { setHeader } = useHeader();
-  const [paymentOpen, setPaymentOpen] = useState(false);
 
-  const {
-    user,
-    verification,
-    isPending,
-    isVerificationPending,
-    isError,
-    refetch,
-  } = useGetFinanceDetails(id);
-
-  useEffect(() => {
-    setHeader({
-      title: user?.fullName || 'Finance details',
-      kicker: 'Admin · Finance',
-    });
-
-    return () => setHeader(null);
-  }, [setHeader, user?.fullName]);
+  const { user, verification, isPending, isError, refetch } =
+    useGetFinanceDetails(id);
 
   if (!id) {
     return (
@@ -94,39 +81,85 @@ const FinanceDetailsPage = () => {
     );
   }
 
-  const mainAddress = verification
-    ? formatAddress(
-        verification.mainAddressLine1,
-        verification.mainAddressLine2,
-        verification.mainCity,
-        verification.mainState,
-        verification.mainPostalCode,
-        verification.mainCountryCode,
-      )
-    : '';
+  return (
+    <FinanceDetailsContent
+      key={user.id}
+      user={user}
+      verification={verification}
+    />
+  );
+};
 
-  const registeredAddress = verification
-    ? formatAddress(
-        verification.registeredAddressLine1,
-        verification.registeredAddressLine2,
-        verification.registeredCity,
-        verification.registeredState,
-        verification.registeredPostalCode,
-        verification.registeredCountryCode,
-      )
-    : '';
+type FinanceDetailsContentProps = {
+  user: AdminUserResponseType;
+  verification?: VerificationDetailsResp;
+};
 
-  const officers = verification?.officers ?? [];
+function FinanceDetailsContent({
+  user,
+  verification,
+}: FinanceDetailsContentProps) {
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const [orders] = useState(() => getDummyFinanceOrders(user.id));
+  const [payouts, setPayouts] = useState<FinancePayout[]>(() =>
+    getDummyFinancePayouts(),
+  );
 
-  const { sales, summary: salesSummary } = getDummyFinanceSales(user.id);
-  const payoutAccount = getDummyFinancePayoutAccount(user.id);
+  const overview = useMemo(
+    () => buildExporterFinanceOverview(orders, payouts),
+    [orders, payouts],
+  );
+  const payoutAccount = useMemo(
+    () => getDummyFinancePayoutAccount(user.id),
+    [user.id],
+  );
+  const systemPayable = calculateSystemPayable(
+    overview.outstandingPayable,
+    overview.pendingPayoutAmount,
+  );
 
-  const payoutStatusClass =
-    payoutAccount.status === 'verified'
-      ? 'helix-status-ok'
-      : payoutAccount.status === 'pending'
-        ? 'helix-status-warn'
-        : 'helix-status-danger';
+  const handlePayoutSuccess = (payout: FinancePayout) => {
+    setPayouts((current) => [payout, ...current]);
+  };
+
+  const stats = [
+    {
+      label: 'Total sales',
+      value: formatUSD(overview.totalSales),
+      hint: 'Excludes refunds',
+      accent: true,
+    },
+    {
+      label: 'Total orders',
+      value: overview.totalOrders,
+      hint: 'All time',
+      accent: false,
+    },
+    {
+      label: 'Units sold',
+      value: overview.unitsSold,
+      hint: 'Excludes refunds',
+      accent: false,
+    },
+    {
+      label: 'Total earnings',
+      value: formatUSD(overview.totalEarnings),
+      hint: 'Exporter earnings',
+      accent: false,
+    },
+    {
+      label: 'Total paid',
+      value: formatUSD(overview.totalPaid),
+      hint: 'Successful payouts',
+      accent: false,
+    },
+    {
+      label: 'Outstanding payable',
+      value: formatUSD(overview.outstandingPayable),
+      hint: 'Delivered orders − paid',
+      accent: true,
+    },
+  ];
 
   return (
     <main className="w-full">
@@ -157,7 +190,12 @@ const FinanceDetailsPage = () => {
             <button
               type="button"
               onClick={() => setPaymentOpen(true)}
-              disabled={payoutAccount.availableBalance <= 0}
+              disabled={systemPayable <= 0}
+              title={
+                systemPayable <= 0
+                  ? 'No payable balance available for this exporter.'
+                  : undefined
+              }
               className="helix-btn-primary mt-3 inline-flex items-center gap-2 text-[12px] px-3.5 py-2 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Send size={14} /> Initiate payment
@@ -165,365 +203,83 @@ const FinanceDetailsPage = () => {
           </div>
         </section>
 
-        <DetailSection title="Account information">
-          <DetailField label="Full name" value={user.fullName} accent />
-          <DetailField label="Email" value={user.email} />
-          <DetailField label="Roles" value={user.roles?.join(', ')} />
-          <DetailField
-            label="MFA"
-            value={user.isMfaEnabled ? 'Enabled' : 'Disabled'}
-          />
-          <DetailField
-            label="Account status"
-            value={<FinanceAccountStatusPill suspended={user.isSuspended} />}
-          />
-          <DetailField label="User ID" value={user.id} mono />
-          <DetailField label="Joined" value={formatDateTime(user.createdAt)} />
-          {user.isSuspended && (
-            <div className="sm:col-span-2 lg:col-span-3">
-              <DetailField
-                label="Suspension reason"
-                value={user.suspensionReason}
-              />
-            </div>
-          )}
-        </DetailSection>
-
-        <section className="helix-card p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-medium text-text">Payout account</h2>
-            <span className="helix-status helix-status-neutral">Demo data</span>
-          </div>
-
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            <DetailField
-              label="Account name"
-              value={payoutAccount.accountName}
-            />
-            <DetailField label="Bank" value={payoutAccount.bankName} />
-            <DetailField
-              label="Account number"
-              value={payoutAccount.accountNumber}
-              mono
-            />
-            <DetailField
-              label="Routing number"
-              value={payoutAccount.routingNumber}
-              mono
-            />
-            <DetailField label="Currency" value={payoutAccount.currency} mono />
-            <DetailField
-              label="Account status"
-              value={
-                <span className={cn('helix-status', payoutStatusClass)}>
-                  {payoutAccount.status}
-                </span>
-              }
-            />
-            <DetailField
-              label="Available balance"
-              value={formatUSD(payoutAccount.availableBalance)}
-              mono
-              accent
-            />
-            <DetailField
-              label="Pending payout"
-              value={formatUSD(payoutAccount.pendingPayout)}
-              mono
-            />
-            <DetailField
-              label="Last payout"
-              value={formatDateTime(payoutAccount.lastPayoutAt)}
-            />
-          </div>
-        </section>
-
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-medium text-text">Sales details</h2>
+            <div>
+              <h2 className="text-sm font-medium text-text">Finance summary</h2>
+              <p className="mt-0.5 text-[11px] text-muted">
+                Outstanding payable is based on delivered orders only.
+              </p>
+            </div>
             <span className="helix-status helix-status-neutral">Demo data</span>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                label: 'Total revenue',
-                value: formatUSD(salesSummary.totalRevenue),
-                accent: true,
-              },
-              { label: 'Orders', value: salesSummary.totalOrders },
-              { label: 'Units sold', value: salesSummary.unitsSold },
-              {
-                label: 'Pending payout',
-                value: formatUSD(salesSummary.pendingPayout),
-              },
-            ].map((stat) => (
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+            {stats.map((stat) => (
               <div key={stat.label} className="helix-card p-4">
                 <p className="helix-label">{stat.label}</p>
                 <p
-                  className={`mt-1 font-mono text-[16px] font-semibold ${
+                  className={`mt-1 font-mono text-[15px] font-semibold ${
                     stat.accent ? 'text-primary' : 'text-text'
                   }`}
                 >
                   {stat.value}
                 </p>
+                <p className="mt-0.5 text-[10px] text-muted">{stat.hint}</p>
               </div>
             ))}
           </div>
-
-          <div className="helix-card overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="helix-table min-w-200">
-                <thead>
-                  <tr>
-                    <th>Order</th>
-                    <th>Product</th>
-                    <th>Buyer</th>
-                    <th>Qty</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Date</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sales.map((sale) => (
-                    <tr key={sale.id}>
-                      <td className="font-mono text-primary">
-                        {sale.orderNumber}
-                      </td>
-                      <td>{sale.product}</td>
-                      <td className="text-muted">{sale.buyer}</td>
-                      <td className="font-mono">{sale.quantity}</td>
-                      <td className="font-mono text-primary">
-                        {formatUSD(sale.amount)}
-                      </td>
-                      <td>
-                        <StatusPill status={sale.status} />
-                      </td>
-                      <td className="text-muted whitespace-nowrap">
-                        {formatDateToMM(sale.date)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
         </section>
 
-        {isVerificationPending ? (
-          <section className="helix-card p-5 text-sm text-muted">
-            Loading business details…
-          </section>
-        ) : verification ? (
-          <>
-            <DetailSection title="Business information">
-              <DetailField
-                label="Business name"
-                value={verification.businessName}
-                accent
-              />
-              <DetailField
-                label="Business type"
-                value={verification.businessType}
-              />
-              <DetailField label="Sector" value={verification.sector} />
-              <DetailField label="Industry" value={verification.industry} />
-              <DetailField label="Country" value={verification.country} />
-              <DetailField
-                label="Registration type"
-                value={verification.registrationType}
-              />
-              <DetailField
-                label="Registration date"
-                value={
-                  verification.registrationDate
-                    ? formatDateTime(verification.registrationDate)
-                    : '—'
-                }
-              />
-              <DetailField label="Website" value={verification.website} />
-              <DetailField
-                label="Anchor customer ID"
-                value={verification.anchorCustomerId}
-                mono
-              />
-              <div className="sm:col-span-2 lg:col-span-3">
-                <DetailField
-                  label="Business description"
-                  value={verification.businessDescription}
-                />
-              </div>
-            </DetailSection>
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-medium text-text">Orders</h2>
+              <p className="mt-0.5 text-[11px] text-muted">
+                Status reflects delivery state. Earnings become payable once an
+                order is delivered.
+              </p>
+            </div>
+            <span className="helix-status helix-status-neutral">
+              {orders.length} orders
+            </span>
+          </div>
 
-            <DetailSection title="Registration & identifiers">
-              <DetailField
-                label="CAC number"
-                value={verification.cacNumber}
-                mono
-              />
-              <DetailField label="TIN" value={verification.tin} mono />
-              <DetailField label="EIN" value={verification.ein} mono />
-              <DetailField label="BVN" value={verification.bvn} mono />
-              <DetailField
-                label="Director name"
-                value={verification.directorName}
-              />
-            </DetailSection>
+          <FinanceOrdersTable orders={orders} />
+        </section>
 
-            <DetailSection title="Addresses">
-              <div className="sm:col-span-2 lg:col-span-3">
-                <DetailField label="Main address" value={mainAddress} />
-              </div>
-              <div className="sm:col-span-2 lg:col-span-3">
-                <DetailField
-                  label="Registered address"
-                  value={registeredAddress}
-                />
-              </div>
-            </DetailSection>
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-medium text-text">Payout history</h2>
+              <p className="mt-0.5 text-[11px] text-muted">
+                Only successful payouts reduce the outstanding balance.
+              </p>
+            </div>
+            <span className="helix-status helix-status-neutral">
+              {payouts.length} payments
+            </span>
+          </div>
 
-            <DetailSection title="Verification status">
-              <DetailField
-                label="KYC status"
-                value={<StatusPill status={verification.kycStatus} />}
-              />
-              <DetailField
-                label="KYB status"
-                value={<StatusPill status={verification.kybStatus} />}
-              />
-              <DetailField
-                label="Overall status"
-                value={<StatusPill status={verification.status} />}
-              />
-              <DetailField
-                label="Submitted at"
-                value={formatDateTime(verification.submittedAt)}
-              />
-              <DetailField
-                label="Reviewed at"
-                value={
-                  verification.reviewedAt
-                    ? formatDateTime(verification.reviewedAt)
-                    : '—'
-                }
-              />
-              <DetailField
-                label="Provisioned at"
-                value={
-                  verification.provisionedAt
-                    ? formatDateTime(verification.provisionedAt)
-                    : '—'
-                }
-              />
-            </DetailSection>
-
-            <section className="helix-card p-5">
-              <h2 className="mb-4 text-sm font-medium text-text">
-                Officers ({officers.length})
-              </h2>
-              {officers.length === 0 ? (
-                <p className="text-sm text-muted">No officers recorded.</p>
-              ) : (
-                <div className="space-y-4">
-                  {officers.map((officer) => {
-                    const fullName = [
-                      officer.title,
-                      officer.firstName,
-                      officer.middleName,
-                      officer.lastName,
-                    ]
-                      .filter(Boolean)
-                      .join(' ');
-
-                    const officerAddress = formatAddress(
-                      officer.addressLine1,
-                      officer.addressLine2,
-                      officer.city,
-                      officer.state,
-                      officer.postalCode,
-                      officer.countryCode,
-                    );
-
-                    return (
-                      <div
-                        key={officer.id}
-                        className="rounded-lg border border-border bg-bg-soft p-4"
-                      >
-                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                          <div>
-                            <p className="text-sm font-medium text-text">
-                              {fullName || '—'}
-                            </p>
-                            <p className="text-[11px] text-muted">
-                              {officer.role}
-                            </p>
-                          </div>
-                          <span className="helix-status helix-status-neutral">
-                            {officer.percentageOwned}% owned
-                          </span>
-                        </div>
-
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                          <DetailField
-                            label="Nationality"
-                            value={officer.nationality}
-                          />
-                          <DetailField
-                            label="Date of birth"
-                            value={
-                              officer.dateOfBirth
-                                ? formatDateTime(officer.dateOfBirth)
-                                : '—'
-                            }
-                          />
-                          <DetailField label="Email" value={officer.email} />
-                          <DetailField
-                            label="Phone"
-                            value={officer.phoneNumber}
-                            mono
-                          />
-                          <div className="sm:col-span-2 lg:col-span-3">
-                            <DetailField
-                              label="Address"
-                              value={officerAddress}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-
-            <DetailSection title="Admin note">
-              <div className="sm:col-span-2 lg:col-span-3">
-                <DetailField label="Note" value={verification.adminNote} />
-              </div>
-            </DetailSection>
-          </>
-        ) : (
-          <section className="helix-card p-5">
-            <h2 className="mb-2 text-sm font-medium text-text">
-              Business information
-            </h2>
-            <p className="text-sm text-muted">
-              No business details found for this finance record.
-            </p>
-          </section>
-        )}
+          <PayoutHistoryTable payouts={payouts} />
+        </section>
       </article>
 
       {paymentOpen && (
         <InitiateFinancePaymentModal
+          financeId={user.id}
           recipientName={user.fullName}
           account={payoutAccount}
+          totalEligibleEarnings={overview.eligibleEarnings}
+          totalPaid={overview.totalPaid}
+          pendingAmount={overview.pendingPayoutAmount}
+          outstandingPayable={overview.outstandingPayable}
           onClose={() => setPaymentOpen(false)}
+          onSuccess={handlePayoutSuccess}
         />
       )}
     </main>
   );
-};
+}
 
 export default FinanceDetailsPage;

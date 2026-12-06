@@ -7,8 +7,6 @@ export interface FinancePayoutAccount {
   routingNumber: string;
   currency: string;
   status: FinancePayoutStatus;
-  availableBalance: number;
-  pendingPayout: number;
   lastPayoutAt: string;
 }
 
@@ -40,7 +38,6 @@ export const getDummyFinancePayoutAccount = (
   const seed = Number(String(financeId ?? '').replace(/\D/g, '')) || 0;
   const bank = BANKS[seed % BANKS.length];
   const status: FinancePayoutStatus = seed % 3 === 1 ? 'pending' : 'verified';
-  const base = 4400 + (seed % 5) * 450;
 
   return {
     accountName: 'JompStart Finance Ltd',
@@ -49,8 +46,6 @@ export const getDummyFinancePayoutAccount = (
     routingNumber: bank.routingNumber,
     currency: 'USD',
     status,
-    availableBalance: base,
-    pendingPayout: base,
     lastPayoutAt: '2026-11-22T09:30:00Z',
   };
 };

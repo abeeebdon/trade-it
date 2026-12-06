@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { Eye } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import { formatDateToMM } from '@/lib/func';
-import type { AdminUserResponseType } from '../../types/adminuserTypes';
+import { formatDateToMM, formatUSD } from '@/lib/func';
+import type { FinanceRecord } from '../types/finance';
 import { FinanceAccountStatusPill } from './FinanceAccountStatusPill';
 
 const headCell =
@@ -11,22 +11,19 @@ const headCell =
 const cell =
   'border-b border-border/50 px-3.5 py-2.5 text-[12px] text-text align-middle';
 
-export function FinanceTable({
-  records,
-}: {
-  records: AdminUserResponseType[];
-}) {
+export function FinanceTable({ records }: { records: FinanceRecord[] }) {
   return (
     <div className="hidden md:block overflow-hidden rounded-lg border border-border bg-surface">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse">
           <thead>
             <tr>
-              <th className={cn(headCell, 'text-left')}>Business</th>
+              <th className={cn(headCell, 'text-left')}>Exporter</th>
               <th className={cn(headCell, 'text-left')}>Roles</th>
               <th className={cn(headCell, 'text-left')}>MFA</th>
               <th className={cn(headCell, 'text-left')}>Status</th>
               <th className={cn(headCell, 'text-left')}>Joined</th>
+              <th className={cn(headCell, 'text-right')}>Total revenue</th>
               <th className={cn(headCell, 'text-right')}>Action</th>
             </tr>
           </thead>
@@ -34,7 +31,7 @@ export function FinanceTable({
           <tbody>
             {records.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-3.5 py-16 text-center">
+                <td colSpan={7} className="px-3.5 py-16 text-center">
                   <h3 className="font-medium text-text">
                     No finance records found
                   </h3>
@@ -76,6 +73,14 @@ export function FinanceTable({
                   </td>
                   <td className={cn(cell, 'text-muted whitespace-nowrap')}>
                     {record.createdAt ? formatDateToMM(record.createdAt) : '—'}
+                  </td>
+                  <td
+                    className={cn(
+                      cell,
+                      'text-right font-mono whitespace-nowrap',
+                    )}
+                  >
+                    {formatUSD(record.totalRevenue)}
                   </td>
                   <td className={cn(cell, 'text-right')}>
                     <Link
