@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 
-import type { AdminUserResponseType } from '../../types/adminuserTypes';
 import {
   DUMMY_FINANCE_USERS,
   getDummyFinanceUser,
@@ -8,31 +7,40 @@ import {
 } from '../data/financeDummy';
 import { getDummyFinanceOrders } from '../data/financeOrders';
 import { summarizeOrders } from '../lib/financeCalculations';
-import type { FinanceRecord } from '../types/finance';
+import type {
+  FinanceAccountSetupStatus,
+  FinanceRecord,
+  FinanceUser,
+} from '../types/finance';
 
 const noop = () => {};
 
 /** Attaches the exporter's total revenue (non-refunded sales) for the table. */
-const withRevenue = (user: AdminUserResponseType): FinanceRecord => ({
+const withRevenue = (user: FinanceUser): FinanceRecord => ({
   ...user,
   totalRevenue: summarizeOrders(getDummyFinanceOrders(user.id)).totalSales,
 });
 
-/** Lists dummy finance records, filtered by name/email. */
-export const useGetFinances = (search = '') => {
+/** Lists dummy finance records, filtered by name/email and account status. */
+export const useGetFinances = (
+  search = '',
+  accountStatus: FinanceAccountSetupStatus | '' = '',
+) => {
   const data = useMemo<FinanceRecord[]>(() => {
     const query = search.trim().toLowerCase();
 
-    const matches = query
-      ? DUMMY_FINANCE_USERS.filter(
-          (user) =>
-            user.fullName.toLowerCase().includes(query) ||
-            user.email.toLowerCase().includes(query),
-        )
-      : DUMMY_FINANCE_USERS;
+    const matches = DUMMY_FINANCE_USERS.filter((user) => {
+      if (accountStatus && user.accountStatus !== accountStatus) return false;
+      if (!query) return true;
+
+      return (
+        user.fullName.toLowerCase().includes(query) ||
+        user.email.toLowerCase().includes(query)
+      );
+    });
 
     return matches.map(withRevenue);
-  }, [search]);
+  }, [search, accountStatus]);
 
   return {
     data,

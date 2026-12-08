@@ -1,9 +1,10 @@
 import Link from 'next/link';
-import { Eye } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { formatDateToMM, formatUSD } from '@/lib/func';
 import type { FinanceRecord } from '../types/finance';
 import { FinanceAccountStatusPill } from './FinanceAccountStatusPill';
+import { FinanceAccountSetupPill } from './FinanceAccountSetupPill';
+import { FinanceRowActions } from './FinanceRowActions';
 
 const headCell =
   'border-b border-border bg-bg px-3.5 py-2.5 font-mono text-[10px] font-medium tracking-[0.12em] text-muted uppercase whitespace-nowrap';
@@ -22,16 +23,17 @@ export function FinanceTable({ records }: { records: FinanceRecord[] }) {
               <th className={cn(headCell, 'text-left')}>Roles</th>
               <th className={cn(headCell, 'text-left')}>MFA</th>
               <th className={cn(headCell, 'text-left')}>Status</th>
+              <th className={cn(headCell, 'text-left')}>Account status</th>
               <th className={cn(headCell, 'text-left')}>Joined</th>
               <th className={cn(headCell, 'text-right')}>Total revenue</th>
-              <th className={cn(headCell, 'text-right')}>Action</th>
+              <th className={cn(headCell, 'text-right')}>Actions</th>
             </tr>
           </thead>
 
           <tbody>
             {records.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-3.5 py-16 text-center">
+                <td colSpan={8} className="px-3.5 py-16 text-center">
                   <h3 className="font-medium text-text">
                     No finance records found
                   </h3>
@@ -71,6 +73,9 @@ export function FinanceTable({ records }: { records: FinanceRecord[] }) {
                   <td className={cell}>
                     <FinanceAccountStatusPill suspended={record.isSuspended} />
                   </td>
+                  <td className={cell}>
+                    <FinanceAccountSetupPill status={record.accountStatus} />
+                  </td>
                   <td className={cn(cell, 'text-muted whitespace-nowrap')}>
                     {record.createdAt ? formatDateToMM(record.createdAt) : '—'}
                   </td>
@@ -83,17 +88,7 @@ export function FinanceTable({ records }: { records: FinanceRecord[] }) {
                     {formatUSD(record.totalRevenue)}
                   </td>
                   <td className={cn(cell, 'text-right')}>
-                    <Link
-                      href={{
-                        pathname: '/admin/finance/details',
-                        query: { id: record.id },
-                      }}
-                      aria-label="View finance details"
-                      title="View details"
-                      className="inline-flex items-center justify-center rounded p-1 text-muted transition-colors hover:text-primary"
-                    >
-                      <Eye size={16} />
-                    </Link>
+                    <FinanceRowActions financeId={record.id} />
                   </td>
                 </tr>
               ))

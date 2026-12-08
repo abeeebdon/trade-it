@@ -3,16 +3,23 @@
 import { useEffect, useState } from 'react';
 
 import { CustomSearchInput } from '@/components/form/CustomSearchInput';
+import CustomSelect from '@/components/form/CustomSelect';
 import { useDebounce } from '@/components/debounce/useDebounce';
 import { Loading } from '@/components/loading';
 import { useHeader } from '@/context/HeaderContext';
+import { ALL_FILTER } from '@/lib/orderFilters';
 
 import { useGetFinances } from '../hooks/useFinance';
 import { FinanceTable } from '../components/FinanceTable';
 import { FinanceMobileCard } from '../components/FinanceMobileCard';
+import { ACCOUNT_STATUS_FILTER_OPTIONS } from '../lib/financeFilters';
+import type { FinanceAccountSetupStatus } from '../types/finance';
 
 const FinanceManagementPage = () => {
   const [search, setSearch] = useState('');
+  const [accountStatus, setAccountStatus] = useState<
+    FinanceAccountSetupStatus | ''
+  >('');
   const debouncedSearch = useDebounce(search, 500);
   const { setHeader } = useHeader();
 
@@ -31,7 +38,7 @@ const FinanceManagementPage = () => {
     isError,
     isFetching,
     refetch,
-  } = useGetFinances(debouncedSearch.trim());
+  } = useGetFinances(debouncedSearch.trim(), accountStatus);
 
   if (isPending) {
     return (
@@ -61,7 +68,19 @@ const FinanceManagementPage = () => {
 
   return (
     <main className="space-y-5">
-      <div className="flex justify-end gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+        <CustomSelect
+          className="w-full sm:max-w-45"
+          placeholder="All statuses"
+          value={accountStatus === '' ? ALL_FILTER : accountStatus}
+          onValueChange={(value) =>
+            setAccountStatus(
+              value === ALL_FILTER ? '' : (value as FinanceAccountSetupStatus),
+            )
+          }
+          options={ACCOUNT_STATUS_FILTER_OPTIONS}
+        />
+
         <CustomSearchInput
           className="md:max-w-sm"
           value={search}
@@ -79,7 +98,7 @@ const FinanceManagementPage = () => {
           <div className="helix-card p-10 text-center">
             <h3 className="font-medium text-text">No finance records found</h3>
             <p className="mt-1 text-sm text-muted">
-              Try adjusting your search query.
+              Try adjusting your search query or account status filter.
             </p>
           </div>
         ) : (

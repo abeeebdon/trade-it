@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { Eye } from 'lucide-react';
 import { formatDateToMM, formatUSD } from '@/lib/func';
 import type { FinanceRecord } from '../types/finance';
 import { FinanceAccountStatusPill } from './FinanceAccountStatusPill';
+import { FinanceAccountSetupPill } from './FinanceAccountSetupPill';
+import { FinanceRowActions } from './FinanceRowActions';
 
 export function FinanceMobileCard({ record }: { record: FinanceRecord }) {
   return (
@@ -33,12 +34,19 @@ export function FinanceMobileCard({ record }: { record: FinanceRecord }) {
         <FinanceAccountStatusPill suspended={record.isSuspended} />
       </div>
 
-      <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-3">
+      <div className="grid grid-cols-2 gap-3 border-t border-border/60 pt-3">
         <div>
           <p className="helix-label">Total revenue</p>
           <p className="font-mono text-[13px] text-text">
             {formatUSD(record.totalRevenue)}
           </p>
+        </div>
+
+        <div>
+          <p className="helix-label">Account status</p>
+          <div className="mt-1">
+            <FinanceAccountSetupPill status={record.accountStatus} />
+          </div>
         </div>
 
         <div>
@@ -48,7 +56,7 @@ export function FinanceMobileCard({ record }: { record: FinanceRecord }) {
           </p>
         </div>
 
-        <div className="text-right">
+        <div>
           <p className="helix-label">Joined</p>
           <p className="font-mono text-[13px] text-text">
             {record.createdAt ? formatDateToMM(record.createdAt) : '—'}
@@ -56,15 +64,7 @@ export function FinanceMobileCard({ record }: { record: FinanceRecord }) {
         </div>
       </div>
 
-      <Link
-        href={{
-          pathname: '/admin/finance/details',
-          query: { id: record.id },
-        }}
-        className="flex w-full items-center justify-center gap-2 rounded-md border border-border/60 px-3 py-2 text-[12px] font-medium text-muted transition-colors hover:border-primary hover:text-primary"
-      >
-        <Eye size={14} /> View details
-      </Link>
+      <FinanceRowActions financeId={record.id} layout="label" />
     </article>
   );
 }
