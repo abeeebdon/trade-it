@@ -3,8 +3,11 @@ import type {
   VerificationDetailsResp,
   VerificationOfficer,
 } from '../../types/verifications';
+import type { FinanceUser } from '../types/finance';
 
-export const DUMMY_FINANCE_USERS: AdminUserResponseType[] = [
+export type { FinanceUser };
+
+export const DUMMY_FINANCE_USERS: FinanceUser[] = [
   {
     id: 1024,
     fullName: 'Adeola Farms Export Ltd',
@@ -13,6 +16,7 @@ export const DUMMY_FINANCE_USERS: AdminUserResponseType[] = [
     isSuspended: false,
     suspensionReason: '',
     roles: ['finance'],
+    accountStatus: 'created',
     createdAt: '2026-02-14T09:15:00Z',
   },
   {
@@ -23,6 +27,7 @@ export const DUMMY_FINANCE_USERS: AdminUserResponseType[] = [
     isSuspended: false,
     suspensionReason: '',
     roles: ['finance'],
+    accountStatus: 'pending',
     createdAt: '2026-03-02T11:40:00Z',
   },
   {
@@ -33,6 +38,7 @@ export const DUMMY_FINANCE_USERS: AdminUserResponseType[] = [
     isSuspended: false,
     suspensionReason: '',
     roles: ['finance'],
+    accountStatus: 'created',
     createdAt: '2026-03-21T08:05:00Z',
   },
   {
@@ -43,6 +49,7 @@ export const DUMMY_FINANCE_USERS: AdminUserResponseType[] = [
     isSuspended: false,
     suspensionReason: '',
     roles: ['finance'],
+    accountStatus: 'failed',
     createdAt: '2026-04-08T14:20:00Z',
   },
   {
@@ -53,6 +60,7 @@ export const DUMMY_FINANCE_USERS: AdminUserResponseType[] = [
     isSuspended: true,
     suspensionReason: 'Compliance documents expired on 2026-11-01.',
     roles: ['finance'],
+    accountStatus: 'pending',
     createdAt: '2026-04-27T10:10:00Z',
   },
   {
@@ -63,6 +71,7 @@ export const DUMMY_FINANCE_USERS: AdminUserResponseType[] = [
     isSuspended: false,
     suspensionReason: '',
     roles: ['finance'],
+    accountStatus: 'created',
     createdAt: '2026-05-19T16:45:00Z',
   },
 ];

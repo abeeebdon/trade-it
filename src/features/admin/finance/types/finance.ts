@@ -9,11 +9,50 @@
  */
 
 import type { AdminUserResponseType } from '../../types/adminuserTypes';
+import type { VerificationDetailsResp } from '../../types/verifications';
+
+/**
+ * Provisioning state of the exporter's payout account:
+ * - `created` — the account was set up successfully.
+ * - `pending` — account creation is still being processed.
+ * - `failed` — account creation failed and needs to be retried.
+ */
+export type FinanceAccountSetupStatus = 'created' | 'pending' | 'failed';
+
+/** An exporter/admin user plus their payout account provisioning state. */
+export type FinanceUser = AdminUserResponseType & {
+  accountStatus: FinanceAccountSetupStatus;
+};
 
 /** A finance list row: the exporter account plus revenue derived from orders. */
 export interface FinanceRecord extends AdminUserResponseType {
   /** Total sales across non-refunded orders. */
   totalRevenue: number;
+  /** Status of the exporter's payout account provisioning. */
+  accountStatus: FinanceAccountSetupStatus;
+}
+
+/** Virtual accounts issued by the banking partner during onboarding. */
+export interface FinanceAnchorAccounts {
+  isActive: boolean;
+  message: string;
+  ngnVirtualAccount: string | null;
+  usdVirtualAccount: string | null;
+  status: FinanceAccountSetupStatus;
+  /** How many times account creation has been triggered. */
+  attempts: number;
+  lastAttemptAt: string | null;
+}
+
+/** Everything the admin needs to review (and re-trigger) onboarding. */
+export interface FinanceOnboardingDetails {
+  user: FinanceUser;
+  verification: VerificationDetailsResp;
+  anchorAccounts: FinanceAnchorAccounts;
+  activeStep: string;
+  steps: string[];
+  title: string;
+  subtitle: string;
 }
 
 export type FinanceOrderStatus =
