@@ -39,6 +39,8 @@ const buildInitialValues = (
     directorName: draft?.directorName ?? profile.directorName ?? '',
     businessName: draft?.businessName ?? profile.businessName ?? '',
     businessType: draft?.businessType ?? profile.businessType ?? '',
+    businessPhoneNumber:
+      draft?.businessPhoneNumber ?? profile.businessPhoneNumber ?? '',
     businessDescription:
       draft?.businessDescription ?? profile.businessDescription ?? '',
     sector: draft?.sector ?? profile.sector ?? '',
@@ -176,6 +178,7 @@ export default function KycKybForm({ biz, onSubmit }: KycKybFormProps) {
     businessName: z.string(),
     businessType: z.string(),
     businessDescription: z.string(),
+    businessPhoneNumber: z.string(),
     sector: z.string(),
     country: z.string(),
     registrationType: z.string(),
@@ -251,6 +254,7 @@ export default function KycKybForm({ biz, onSubmit }: KycKybFormProps) {
       registrationDate: toIsoDate(values.registrationDate),
       mainCountryCode: toCountryName(values.mainCountryCode),
       businessBvn: values.bvn,
+      businessPhoneNumber: values.businessPhoneNumber,
       officers: [
         {
           role: officer.role ?? '',
@@ -379,6 +383,11 @@ export default function KycKybForm({ biz, onSubmit }: KycKybFormProps) {
           label="Postal code"
           {...register('mainPostalCode')}
           error={errors.mainPostalCode?.message}
+        />
+        <InputField
+          label="Business phone number"
+          {...register('businessPhoneNumber')}
+          error={errors.businessPhoneNumber?.message}
         />
         <CustomSelect
           label="Country code"

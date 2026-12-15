@@ -1,5 +1,5 @@
 import { StatusPill } from '@/features/shops/components/StatusPill';
-import { formatDateToMM, formatUSD } from '@/lib/func';
+import { formatDateToMM, formatNGN } from '@/lib/func';
 
 import { isPayoutEligible } from '../lib/financeCalculations';
 import type { FinanceOrder } from '../types/finance';
@@ -10,8 +10,8 @@ type FinanceOrdersTableProps = {
 
 export function FinanceOrdersTable({ orders }: FinanceOrdersTableProps) {
   return (
-    <div className="helix-card overflow-hidden">
-      <div className="overflow-x-auto">
+    <div className=" overflow-hidden ">
+      <div className="overflow-x-auto hide-scrollbar">
         <table className="helix-table min-w-200">
           <thead>
             <tr>
@@ -50,7 +50,7 @@ export function FinanceOrdersTable({ orders }: FinanceOrdersTableProps) {
                     </td>
                     <td className="font-mono">{order.quantity}</td>
                     <td className="font-mono whitespace-nowrap">
-                      {formatUSD(order.amount)}
+                      {formatNGN(order.amount)}
                     </td>
                     <td className="whitespace-nowrap">
                       <span
@@ -58,7 +58,7 @@ export function FinanceOrdersTable({ orders }: FinanceOrdersTableProps) {
                           eligible ? 'text-primary' : 'text-muted'
                         }`}
                       >
-                        {formatUSD(order.exporterEarning)}
+                        {formatNGN(order.exporterEarning)}
                       </span>
                       <span
                         className={`mt-0.5 block text-[10px] ${

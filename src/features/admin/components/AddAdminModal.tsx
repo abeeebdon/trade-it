@@ -13,7 +13,9 @@ import { RegisterPostData } from '@/features/authentication/types/auth';
 import { isAxiosError } from 'axios';
 
 const addAdminSchema = z.object({
-  fullName: z.string().min(1, 'Full name is required'),
+  firstName: z.string().min(1, 'First name is required'),
+  lastName: z.string().min(1, 'Last name is required'),
+  middleName: z.string().optional(),
   email: z
     .string()
     .min(1, 'Email address is required')
@@ -40,7 +42,11 @@ const AddAdminModal = () => {
 
   const onSubmit = (data: AddAdminFormData) => {
     const postData: RegisterPostData = {
-      ...data,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      middleName: data.middleName ?? '',
+      email: data.email,
+      password: data.password,
       customerTypeIds: [1],
       countryId: 125,
     };
@@ -92,11 +98,27 @@ const AddAdminModal = () => {
               </div>
             )}
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <InputField
+                label="First Name"
+                placeholder="Enter first name"
+                error={errors.firstName?.message}
+                {...register('firstName')}
+              />
+
+              <InputField
+                label="Last Name"
+                placeholder="Enter last name"
+                error={errors.lastName?.message}
+                {...register('lastName')}
+              />
+            </div>
+
             <InputField
-              label="Full Name"
-              placeholder="Enter full name"
-              error={errors.fullName?.message}
-              {...register('fullName')}
+              label="Middle Name"
+              placeholder="Enter middle name (optional)"
+              error={errors.middleName?.message}
+              {...register('middleName')}
             />
 
             <InputField

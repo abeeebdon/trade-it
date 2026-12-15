@@ -12,7 +12,11 @@ import { ALL_FILTER } from '@/lib/orderFilters';
 import { useGetFinances } from '../hooks/useFinance';
 import { FinanceTable } from '../components/FinanceTable';
 import { FinanceMobileCard } from '../components/FinanceMobileCard';
-import { ACCOUNT_STATUS_FILTER_OPTIONS } from '../lib/financeFilters';
+import { FinanceStats } from '../components/FinanceStats';
+import {
+  ACCOUNT_STATUS_FILTER_OPTIONS,
+  STATUS_FILTER_OPTIONS,
+} from '../lib/financeFilters';
 import type { FinanceAccountSetupStatus } from '../types/finance';
 
 const FinanceManagementPage = () => {
@@ -21,16 +25,6 @@ const FinanceManagementPage = () => {
     FinanceAccountSetupStatus | ''
   >('');
   const debouncedSearch = useDebounce(search, 500);
-  const { setHeader } = useHeader();
-
-  useEffect(() => {
-    setHeader({
-      title: 'Finance',
-      kicker: 'Admin · Finance',
-    });
-
-    return () => setHeader(null);
-  }, [setHeader]);
 
   const {
     data: finances = [],
@@ -68,26 +62,44 @@ const FinanceManagementPage = () => {
 
   return (
     <main className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-        <CustomSelect
-          className="w-full sm:max-w-45"
-          placeholder="All statuses"
-          value={accountStatus === '' ? ALL_FILTER : accountStatus}
-          onValueChange={(value) =>
-            setAccountStatus(
-              value === ALL_FILTER ? '' : (value as FinanceAccountSetupStatus),
-            )
-          }
-          options={ACCOUNT_STATUS_FILTER_OPTIONS}
-        />
-
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <CustomSearchInput
           className="md:max-w-sm"
           value={search}
           onChange={setSearch}
           placeholder="Search finance records"
         />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <CustomSelect
+            className="w-full sm:max-w-45"
+            placeholder="Account statuses"
+            value={accountStatus === '' ? ALL_FILTER : accountStatus}
+            onValueChange={(value) =>
+              setAccountStatus(
+                value === ALL_FILTER
+                  ? ''
+                  : (value as FinanceAccountSetupStatus),
+              )
+            }
+            options={ACCOUNT_STATUS_FILTER_OPTIONS}
+          />
+          <CustomSelect
+            className="w-full sm:max-w-45"
+            placeholder="All statuses"
+            value={accountStatus === '' ? ALL_FILTER : accountStatus}
+            onValueChange={(value) =>
+              setAccountStatus(
+                value === ALL_FILTER
+                  ? ''
+                  : (value as FinanceAccountSetupStatus),
+              )
+            }
+            options={STATUS_FILTER_OPTIONS}
+          />
+        </div>
       </div>
+
+      <FinanceStats records={finances} />
 
       <div
         className={

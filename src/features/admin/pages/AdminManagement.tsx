@@ -12,15 +12,6 @@ import { AdminUserResponseType } from '../types/adminuserTypes';
 import { useDebounce } from '@/components/debounce/useDebounce';
 import { useHeader } from '@/context/HeaderContext';
 
-const ROLE_OPTIONS = [
-  'All',
-  'admin',
-  'exporter',
-  'consumer',
-  'retailer',
-] as const;
-type RoleFilter = (typeof ROLE_OPTIONS)[number];
-
 const AdminManagement = () => {
   const [search, setSearch] = useState('');
   const { setHeader } = useHeader();

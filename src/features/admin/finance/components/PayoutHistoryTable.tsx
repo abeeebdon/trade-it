@@ -1,4 +1,4 @@
-import { formatDateTime, formatUSD } from '@/lib/func';
+import { formatDateTime, formatNGN } from '@/lib/func';
 
 import type { FinancePayout } from '../types/finance';
 import { PayoutStatusPill } from './PayoutStatusPill';
@@ -21,7 +21,6 @@ export function PayoutHistoryTable({ payouts }: PayoutHistoryTableProps) {
 
   return (
     <>
-      {/* Mobile */}
       <div className="space-y-3 md:hidden">
         {payouts.map((payout) => (
           <article key={payout.id} className="helix-card p-4 space-y-3">
@@ -38,17 +37,27 @@ export function PayoutHistoryTable({ payouts }: PayoutHistoryTableProps) {
             </div>
 
             <div className="flex items-center justify-between border-t border-border/60 pt-3">
-              <span className="text-[11px] text-muted">Amount</span>
-              <span className="font-mono text-[13px] font-semibold text-text">
-                {formatUSD(payout.amount)}
-              </span>
+              <div>
+                <p className="text-[11px] text-muted">Amount</p>
+                <p className="font-mono text-[13px] font-semibold text-text">
+                  {formatNGN(payout.amount)}
+                </p>
+              </div>
+              <a
+                href={String(payout.amount) ?? '#'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary text-xs hover:underline hover:text-primary"
+              >
+                View Receipt
+              </a>
             </div>
           </article>
         ))}
       </div>
 
       {/* Desktop */}
-      <div className="hidden md:block helix-card overflow-hidden">
+      <div className="hidden md:block overflow-hidden">
         <div className="overflow-x-auto">
           <table className="helix-table">
             <thead>
@@ -57,6 +66,7 @@ export function PayoutHistoryTable({ payouts }: PayoutHistoryTableProps) {
                 <th>Amount</th>
                 <th>Payment date</th>
                 <th>Status</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -66,13 +76,23 @@ export function PayoutHistoryTable({ payouts }: PayoutHistoryTableProps) {
                     {payout.reference}
                   </td>
                   <td className="font-mono whitespace-nowrap">
-                    {formatUSD(payout.amount)}
+                    {formatNGN(payout.amount)}
                   </td>
                   <td className="text-muted whitespace-nowrap">
                     {formatDateTime(payout.createdAt)}
                   </td>
                   <td>
                     <PayoutStatusPill status={payout.status} />
+                  </td>
+                  <td className="text-primary whitespace-nowrap ">
+                    <a
+                      href={String(payout.amount) ?? '#'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:underline hover:text-primary text-xs"
+                    >
+                      View Receipt
+                    </a>
                   </td>
                 </tr>
               ))}

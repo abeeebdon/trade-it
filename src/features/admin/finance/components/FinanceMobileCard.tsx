@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { formatDateToMM, formatUSD } from '@/lib/func';
+import { formatDateToMM, formatNGN } from '@/lib/func';
 import type { FinanceRecord } from '../types/finance';
 import { FinanceAccountStatusPill } from './FinanceAccountStatusPill';
 import { FinanceAccountSetupPill } from './FinanceAccountSetupPill';
@@ -38,7 +38,7 @@ export function FinanceMobileCard({ record }: { record: FinanceRecord }) {
         <div>
           <p className="helix-label">Total revenue</p>
           <p className="font-mono text-[13px] text-text">
-            {formatUSD(record.totalRevenue)}
+            {formatNGN(record.totalRevenue)}
           </p>
         </div>
 

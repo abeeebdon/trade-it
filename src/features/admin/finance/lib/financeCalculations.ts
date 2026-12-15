@@ -1,4 +1,4 @@
-import { formatUSD } from '@/lib/func';
+import { formatNGN } from '@/lib/func';
 
 import type {
   ExporterFinanceOverview,
@@ -9,10 +9,10 @@ import type {
 } from '../types/finance';
 
 /** Only delivered orders qualify for a payout. */
-export const PAYOUT_ELIGIBLE_ORDER_STATUS = 'delivered' as const;
+const PAYOUT_ELIGIBLE_ORDER_STATUS = 'delivered' as const;
 
 /** Money helper so repeated additions don't leak floating point noise. */
-export const roundCurrency = (value: number) =>
+const roundCurrency = (value: number) =>
   Math.round((value + Number.EPSILON) * 100) / 100;
 
 export const isPayoutEligible = (order: FinanceOrder) =>
@@ -115,7 +115,7 @@ export const validatePayoutAmount = (
   }
 
   if (amount > maxPayable) {
-    return `Amount cannot exceed the outstanding balance of ${formatUSD(maxPayable)}.`;
+    return `Amount cannot exceed the outstanding balance of ${formatNGN(maxPayable)}.`;
   }
 
   return null;

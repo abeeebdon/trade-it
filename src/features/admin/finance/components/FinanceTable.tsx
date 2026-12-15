@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { cn } from '@/lib/cn';
-import { formatDateToMM, formatUSD } from '@/lib/func';
+import { formatDateToMM, formatNGN } from '@/lib/func';
 import type { FinanceRecord } from '../types/finance';
 import { FinanceAccountStatusPill } from './FinanceAccountStatusPill';
 import { FinanceAccountSetupPill } from './FinanceAccountSetupPill';
@@ -20,7 +20,7 @@ export function FinanceTable({ records }: { records: FinanceRecord[] }) {
           <thead>
             <tr>
               <th className={cn(headCell, 'text-left')}>Exporter</th>
-              <th className={cn(headCell, 'text-left')}>Roles</th>
+              <th className={cn(headCell, 'text-left')}>Email</th>
               <th className={cn(headCell, 'text-left')}>MFA</th>
               <th className={cn(headCell, 'text-left')}>Status</th>
               <th className={cn(headCell, 'text-left')}>Account status</th>
@@ -58,15 +58,15 @@ export function FinanceTable({ records }: { records: FinanceRecord[] }) {
                     >
                       {record.fullName || '—'}
                     </Link>
+                  </td>
+                  <td className={cn(cell, 'whitespace-nowrap')}>
                     {record.email && (
                       <span className="block text-[11px] text-muted">
                         {record.email}
                       </span>
                     )}
                   </td>
-                  <td className={cn(cell, 'text-muted')}>
-                    {record.roles?.join(', ') || '—'}
-                  </td>
+
                   <td className={cn(cell, 'text-muted')}>
                     {record.isMfaEnabled ? 'Enabled' : 'Disabled'}
                   </td>
@@ -85,7 +85,7 @@ export function FinanceTable({ records }: { records: FinanceRecord[] }) {
                       'text-right font-mono whitespace-nowrap',
                     )}
                   >
-                    {formatUSD(record.totalRevenue)}
+                    {formatNGN(record.totalRevenue)}
                   </td>
                   <td className={cn(cell, 'text-right')}>
                     <FinanceRowActions financeId={record.id} />

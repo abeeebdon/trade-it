@@ -24,8 +24,8 @@ const VerificationTable = ({ items, isPending }: VerificationTableProps) => {
 
   return (
     <>
-      <div className="helix-card overflow-hidden">
-        <div className="overflow-x-auto">
+      <div className="overflow-hidden">
+        <div className="overflow-x-auto hide-scrollbar">
           <table className="helix-table min-w-225">
             <thead>
               <tr>
