@@ -23,6 +23,7 @@ export function CustomersTable({
           <thead>
             <tr>
               <th className={cn(headCell, 'text-left')}>Customer name</th>
+              <th className={cn(headCell, 'text-left')}>Email Address</th>
               <th className={cn(headCell, 'text-left')}>Email subscription</th>
               <th className={cn(headCell, 'text-left')}>
                 <span className="underline decoration-dotted underline-offset-4">
@@ -64,6 +65,9 @@ export function CustomersTable({
                         ? customer.displayName
                         : `${customer.firstName} ${customer.lastName}`}
                     </Link>
+                  </td>
+
+                  <td className={cn(cell, 'whitespace-nowrap')}>
                     {customer.email && (
                       <span className="block text-[11px] text-muted">
                         {customer.email}

@@ -567,6 +567,7 @@ export type KycForm = {
   businessName: string;
   businessType: string;
   businessDescription: string;
+  businessPhoneNumber: string;
   sector: string;
   country: string;
   registrationType: string;

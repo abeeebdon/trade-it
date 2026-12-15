@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 
 import Modal from '@/components/ui/Modal';
 import { cn } from '@/lib/cn';
-import { formatUSD } from '@/lib/func';
+import { formatNGN } from '@/lib/func';
 
 import {
   calculateSystemPayable,
@@ -19,12 +19,6 @@ import { PayoutStatusPill } from './PayoutStatusPill';
 
 const maskAccountNumber = (accountNumber: string) =>
   accountNumber.length > 4 ? `•••• ${accountNumber.slice(-4)}` : accountNumber;
-
-const accountStatusClass: Record<FinancePayoutAccount['status'], string> = {
-  verified: 'helix-status-ok',
-  pending: 'helix-status-warn',
-  restricted: 'helix-status-danger',
-};
 
 type Step = 'form' | 'review' | 'success';
 
@@ -114,7 +108,7 @@ export default function InitiateFinancePaymentModal({
       setStep('success');
       onSuccess(payout);
       toast.success(
-        `Payment of ${formatUSD(payout.amount)} initiated for ${recipientName}.`,
+        `Payment of ${formatNGN(payout.amount)} initiated for ${recipientName}.`,
       );
     } catch (submitError) {
       const message =
@@ -139,7 +133,7 @@ export default function InitiateFinancePaymentModal({
 
           <div>
             <p className="font-mono text-xl font-semibold text-text">
-              {formatUSD(createdPayout.amount)}
+              {formatNGN(createdPayout.amount)}
             </p>
             <p className="mt-1 text-[12px] text-muted">
               Payment to {recipientName} has been initiated.
@@ -198,40 +192,32 @@ export default function InitiateFinancePaymentModal({
               {maskAccountNumber(account.accountNumber)}
             </span>
           </p>
-          <span
-            className={cn(
-              'helix-status mt-1',
-              accountStatusClass[account.status],
-            )}
-          >
-            {account.status}
-          </span>
         </div>
 
-        <div className="space-y-2 rounded-lg border border-border p-4 text-[12px]">
+        <article className="space-y-2 rounded-lg border border-border p-4 text-[12px]">
           <SummaryRow
             label="Total eligible earnings"
-            value={formatUSD(totalEligibleEarnings)}
+            value={formatNGN(totalEligibleEarnings)}
           />
-          <SummaryRow label="Previously paid" value={formatUSD(totalPaid)} />
+          <SummaryRow label="Previously paid" value={formatNGN(totalPaid)} />
           {pendingAmount > 0 && (
             <SummaryRow
               label="Pending payouts"
-              value={formatUSD(pendingAmount)}
+              value={formatNGN(pendingAmount)}
               muted
             />
           )}
           <SummaryRow
             label="Outstanding balance"
-            value={formatUSD(outstandingPayable)}
+            value={formatNGN(outstandingPayable)}
           />
           <div className="flex items-center justify-between gap-3 border-t border-border pt-2">
             <span className="text-muted">System-calculated payable</span>
             <span className="font-mono font-semibold text-primary">
-              {formatUSD(systemPayable)}
+              {formatNGN(systemPayable)}
             </span>
           </div>
-        </div>
+        </article>
 
         {error && (
           <div className="rounded-md border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-500">
@@ -255,7 +241,7 @@ export default function InitiateFinancePaymentModal({
                 disabled={systemPayable <= 0}
                 className="text-[11px] font-medium text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Pay full: {formatUSD(systemPayable)}
+                Pay full: {formatNGN(systemPayable)}
               </button>
             </div>
 
@@ -276,14 +262,14 @@ export default function InitiateFinancePaymentModal({
             />
 
             <p className="mt-1 text-[11px] text-muted">
-              Max {formatUSD(systemPayable)} · partial payments are allowed.
+              Max {formatNGN(systemPayable)}
             </p>
           </div>
         ) : (
           <div className="space-y-1 rounded-lg border border-primary/40 bg-primary/5 p-4">
             <p className="helix-label">You are about to pay</p>
             <p className="font-mono text-2xl font-semibold text-primary">
-              {formatUSD(amountValue)}
+              {formatNGN(amountValue)}
             </p>
             <p className="text-[11px] text-muted">
               {isFullPayment ? 'Full payment' : 'Partial payment'} ·{' '}
@@ -291,10 +277,6 @@ export default function InitiateFinancePaymentModal({
             </p>
           </div>
         )}
-
-        <p className="text-[11px] text-muted">
-          Payments are simulated until the payout endpoint is connected.
-        </p>
 
         <div className="flex flex-wrap gap-3 pt-2">
           {step === 'form' ? (

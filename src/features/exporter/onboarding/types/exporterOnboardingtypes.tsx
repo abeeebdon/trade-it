@@ -18,6 +18,7 @@ export interface BusinessProfile {
   verificationId: number;
   businessName: string;
   businessType: string;
+  businessPhoneNumber: string;
   sector: string;
   country: string;
   anchorCustomerId: string;
@@ -79,6 +80,7 @@ export interface OnboardingRespType {
 export interface BusinessProfilePayload {
   businessName: string;
   businessType: string;
+  businessPhoneNumber: string;
   sector: string;
   country: string;
   anchorCustomerId?: string;

@@ -5,9 +5,12 @@ import { useSearchParams } from 'next/navigation';
 import { Send } from 'lucide-react';
 
 import BackButton from '@/components/buttons/BackButton';
+import PressableBtn from '@/components/buttons/PressableBtn';
+import CustomSelect from '@/components/form/CustomSelect';
 import { Loading } from '@/components/loading';
 import { StatusPill } from '@/features/shops/components/StatusPill';
-import { formatDateTime, formatUSD } from '@/lib/func';
+import { formatDateTime, formatNGN } from '@/lib/func';
+import { ALL_FILTER } from '@/lib/orderFilters';
 
 import type { AdminUserResponseType } from '../../types/adminuserTypes';
 import type { VerificationDetailsResp } from '../../types/verifications';
@@ -17,14 +20,15 @@ import { FinanceOrdersTable } from '../components/FinanceOrdersTable';
 import InitiateFinancePaymentModal from '../components/InitiateFinancePaymentModal';
 import { PayoutHistoryTable } from '../components/PayoutHistoryTable';
 import { getDummyFinanceOrders } from '../data/financeOrders';
-import { getDummyFinancePayoutAccount } from '../data/financePayoutAccount';
 import { getDummyFinancePayouts } from '../data/financePayouts';
 import { useGetFinanceDetails } from '../hooks/useFinance';
 import {
   buildExporterFinanceOverview,
   calculateSystemPayable,
 } from '../lib/financeCalculations';
-import type { FinancePayout } from '../types/finance';
+import { ORDER_STATUS_FILTER_OPTIONS } from '../lib/financeFilters';
+import type { FinanceOrderStatus, FinancePayout } from '../types/finance';
+import type { FinancePayoutAccount } from '../data/financePayoutAccount';
 
 const FinanceDetailsPage = () => {
   const searchParams = useSearchParams();
@@ -67,13 +71,13 @@ const FinanceDetailsPage = () => {
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           {isError && (
-            <button
-              type="button"
-              onClick={() => refetch()}
+            <PressableBtn
+              title="Retry"
+              handleClick={() => {
+                refetch();
+              }}
               className="helix-btn-primary"
-            >
-              Retry
-            </button>
+            />
           )}
           <BackButton title="Back to finance" path="/admin/finance" />
         </div>
@@ -100,19 +104,30 @@ function FinanceDetailsContent({
   verification,
 }: FinanceDetailsContentProps) {
   const [paymentOpen, setPaymentOpen] = useState(false);
+  const [orderStatus, setOrderStatus] = useState<FinanceOrderStatus | ''>('');
   const [orders] = useState(() => getDummyFinanceOrders(user.id));
   const [payouts, setPayouts] = useState<FinancePayout[]>(() =>
     getDummyFinancePayouts(),
+  );
+
+  const filteredOrders = useMemo(
+    () =>
+      orderStatus
+        ? orders.filter((order) => order.status === orderStatus)
+        : orders,
+    [orders, orderStatus],
   );
 
   const overview = useMemo(
     () => buildExporterFinanceOverview(orders, payouts),
     [orders, payouts],
   );
-  const payoutAccount = useMemo(
-    () => getDummyFinancePayoutAccount(user.id),
-    [user.id],
-  );
+  const payoutAccount: FinancePayoutAccount = {
+    accountName: 'Adeola Farms Export Ltd',
+    bankName: 'Anchor Bank',
+    accountNumber: '1234567890',
+    currency: 'NGN',
+  };
   const systemPayable = calculateSystemPayable(
     overview.outstandingPayable,
     overview.pendingPayoutAmount,
@@ -125,7 +140,7 @@ function FinanceDetailsContent({
   const stats = [
     {
       label: 'Total sales',
-      value: formatUSD(overview.totalSales),
+      value: formatNGN(overview.totalSales),
       hint: 'Excludes refunds',
       accent: true,
     },
@@ -143,19 +158,19 @@ function FinanceDetailsContent({
     },
     {
       label: 'Total earnings',
-      value: formatUSD(overview.totalEarnings),
+      value: formatNGN(overview.totalEarnings),
       hint: 'Exporter earnings',
       accent: false,
     },
     {
       label: 'Total paid',
-      value: formatUSD(overview.totalPaid),
+      value: formatNGN(overview.totalPaid),
       hint: 'Successful payouts',
       accent: false,
     },
     {
       label: 'Outstanding payable',
-      value: formatUSD(overview.outstandingPayable),
+      value: formatNGN(overview.outstandingPayable),
       hint: 'Delivered orders − paid',
       accent: true,
     },
@@ -178,42 +193,28 @@ function FinanceDetailsContent({
 
           <div className="space-y-1 text-[12px] text-muted sm:text-right">
             <p>
-              User ID: <span className="font-mono text-text">{user.id}</span>
-            </p>
-            <p>
               Joined:{' '}
               <span className="text-text">
                 {formatDateTime(user.createdAt)}
               </span>
             </p>
 
-            <button
-              type="button"
-              onClick={() => setPaymentOpen(true)}
+            <PressableBtn
+              title="Initiate payment"
+              handleClick={() => setPaymentOpen(true)}
               disabled={systemPayable <= 0}
-              title={
+              leftComponent={<Send size={14} />}
+              ariaLabel={
                 systemPayable <= 0
                   ? 'No payable balance available for this exporter.'
-                  : undefined
+                  : 'Initiate payment'
               }
-              className="helix-btn-primary mt-3 inline-flex items-center gap-2 text-[12px] px-3.5 py-2 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Send size={14} /> Initiate payment
-            </button>
+              className="helix-btn-primary mt-3 text-[12px] px-3.5 py-2 disabled:cursor-not-allowed disabled:opacity-50"
+            />
           </div>
         </section>
 
         <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-sm font-medium text-text">Finance summary</h2>
-              <p className="mt-0.5 text-[11px] text-muted">
-                Outstanding payable is based on delivered orders only.
-              </p>
-            </div>
-            <span className="helix-status helix-status-neutral">Demo data</span>
-          </div>
-
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
             {stats.map((stat) => (
               <div key={stat.label} className="helix-card p-4">
@@ -231,30 +232,39 @@ function FinanceDetailsContent({
           </div>
         </section>
 
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <section className="space-y-4 my-6">
+          <div className="flex flex-wrap justify-between gap-2">
             <div>
-              <h2 className="text-sm font-medium text-text">Orders</h2>
-              <p className="mt-0.5 text-[11px] text-muted">
-                Status reflects delivery state. Earnings become payable once an
-                order is delivered.
-              </p>
+              <h2 className=" font-medium text-lg text-text">Orders</h2>
             </div>
-            <span className="helix-status helix-status-neutral">
-              {orders.length} orders
-            </span>
+            <div className="flex flex-col  gap-2">
+              <CustomSelect
+                className="w-full sm:max-w-50"
+                size="sm"
+                placeholder="All delivery statuses"
+                value={orderStatus === '' ? ALL_FILTER : orderStatus}
+                onValueChange={(value) =>
+                  setOrderStatus(
+                    value === ALL_FILTER ? '' : (value as FinanceOrderStatus),
+                  )
+                }
+                options={ORDER_STATUS_FILTER_OPTIONS}
+              />
+              <span className="text-xs text-right">
+                {filteredOrders.length} of {orders.length} orders
+              </span>
+            </div>
           </div>
 
-          <FinanceOrdersTable orders={orders} />
+          <FinanceOrdersTable orders={filteredOrders} />
         </section>
 
-        <section className="space-y-4">
+        <section className="space-y-4 mt-10">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-medium text-text">Payout history</h2>
-              <p className="mt-0.5 text-[11px] text-muted">
-                Only successful payouts reduce the outstanding balance.
-              </p>
+              <h2 className=" font-medium capitalize text-text">
+                Payout history
+              </h2>
             </div>
             <span className="helix-status helix-status-neutral">
               {payouts.length} payments
