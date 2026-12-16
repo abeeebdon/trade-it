@@ -1,15 +1,14 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { X } from 'lucide-react';
 import { toast } from 'sonner';
-import { PageLoading } from '@/components/loading';
 import { useGetAdminOrders } from '@/features/admin/hooks/useGetAdminOrders';
 import type { AdminOrder } from '@/features/admin/types/orders';
-import OrderDStats from '../components/OrderDStats';
+import OrderDSkeleton from '../components/OrderDSkeleton';
 import OrderDTable from '../components/OrderDTable';
 import { exportOrdersToCsv, normalizeFulfillmentStatus } from '../utils';
 import { OrderDFulfillmentFilter } from '../types';
+import StatsCard from '@/components/card/StatsCard';
 
 type FulfillmentTab = {
   value: OrderDFulfillmentFilter;
@@ -28,9 +27,6 @@ export default function OrderD() {
 
   const [fulfillment, setFulfillment] = useState<OrderDFulfillmentFilter>('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const selectedCount = selectedIds.length;
-
-  const handleClearSelection = () => setSelectedIds([]);
 
   const visibleOrders = useMemo<AdminOrder[]>(() => data?.data ?? [], [data]);
 
@@ -62,26 +58,6 @@ export default function OrderD() {
     toast.success(`Exported ${visibleOrders.length} orders.`);
   };
 
-  if (isPending) {
-    return <PageLoading />;
-  }
-
-  if (isError) {
-    return (
-      <div className="helix-card p-12 text-center text-muted">
-        <p className="text-lg font-medium text-text">Failed to load orders</p>
-        <p className="mt-1 text-sm">Something went wrong. Please try again.</p>
-        <button
-          type="button"
-          onClick={() => refetch()}
-          className="helix-btn-primary mt-6 inline-flex items-center gap-2"
-        >
-          Retry
-        </button>
-      </div>
-    );
-  }
-
   return (
     <section className="pb-10">
       <header className="mb-5">
@@ -112,26 +88,39 @@ export default function OrderD() {
           Export CSV
         </button>
       </div>
-
-      <OrderDStats orders={visibleOrders} />
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+        <StatsCard
+          label="Orders"
+          value={10}
+          size="lg"
+          isLoading={isPending}
+          className="h-25"
+        />
+        <StatsCard
+          label="Orders Pending"
+          value={10}
+          className="h-25"
+          size="lg"
+          isLoading={isPending}
+        />
+        <StatsCard
+          label="Orders Fulfilled"
+          value={10}
+          className="h-25"
+          size="lg"
+          isLoading={isPending}
+        />
+        <StatsCard
+          label="Orders Delivered"
+          value={10}
+          className="h-25"
+          size="lg"
+          isLoading={isPending}
+        />
+      </div>
 
       <div className="mt-5 space-y-3">
-        {selectedCount > 0 && (
-          <div className="flex items-center gap-2 text-[12px] text-muted">
-            <span>
-              <strong className="text-text">{selectedCount}</strong> selected
-            </span>
-            <button
-              type="button"
-              onClick={handleClearSelection}
-              className="inline-flex items-center gap-1 text-primary hover:underline cursor-pointer"
-            >
-              <X size={12} />
-              Clear
-            </button>
-          </div>
-        )}
-        <div className="flex items-center justify-between gap-2 text-[13px] text-muted">
+        <div className="flex items-center justify-end gap-2 text-[13px] text-muted">
           <span>
             Showing{' '}
             <strong className="text-text">{filteredOrders.length}</strong> of{' '}
@@ -139,12 +128,32 @@ export default function OrderD() {
           </span>
         </div>
 
-        <OrderDTable
-          orders={filteredOrders}
-          selectedIds={selectedIds}
-          onToggleSelect={toggleSelect}
-          onToggleSelectAll={() => {}}
-        />
+        {isPending ? (
+          <OrderDSkeleton />
+        ) : isError ? (
+          <div className="helix-card p-12 text-center text-muted">
+            <p className="text-lg font-medium text-text">
+              Failed to load orders
+            </p>
+            <p className="mt-1 text-sm">
+              Something went wrong. Please try again.
+            </p>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="helix-btn-primary mt-6 inline-flex items-center gap-2"
+            >
+              Retry
+            </button>
+          </div>
+        ) : (
+          <OrderDTable
+            orders={filteredOrders}
+            selectedIds={selectedIds}
+            onToggleSelect={toggleSelect}
+            onToggleSelectAll={() => {}}
+          />
+        )}
       </div>
     </section>
   );

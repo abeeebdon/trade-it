@@ -38,15 +38,3 @@ export function AdminProductCardSkeleton() {
     </div>
   );
 }
-
-export function AdminProductsToolbarSkeleton() {
-  return (
-    <div className="helix-card p-4 animate-pulse">
-      <div className="flex flex-wrap gap-2">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-8 w-20 rounded-full" />
-        ))}
-      </div>
-    </div>
-  );
-}

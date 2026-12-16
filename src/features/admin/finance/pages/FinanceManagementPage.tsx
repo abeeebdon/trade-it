@@ -1,18 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
+import StatsCard from '@/components/card/StatsCard';
 import { CustomSearchInput } from '@/components/form/CustomSearchInput';
 import CustomSelect from '@/components/form/CustomSelect';
 import { useDebounce } from '@/components/debounce/useDebounce';
 import { PageLoading } from '@/components/loading';
-import { useHeader } from '@/context/HeaderContext';
 import { ALL_FILTER } from '@/lib/orderFilters';
 
 import { useGetFinances } from '../hooks/useFinance';
 import { FinanceTable } from '../components/FinanceTable';
 import { FinanceMobileCard } from '../components/FinanceMobileCard';
-import { FinanceStats } from '../components/FinanceStats';
 import {
   ACCOUNT_STATUS_FILTER_OPTIONS,
   STATUS_FILTER_OPTIONS,
@@ -98,7 +97,42 @@ const FinanceManagementPage = () => {
         </div>
       </div>
 
-      <FinanceStats records={finances} />
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        <StatsCard
+          label="Total exporters"
+          value={finances.length.toLocaleString()}
+          size="lg"
+        />
+        <StatsCard
+          label="Account created"
+          value={finances
+            .filter((record) => record.accountStatus === 'created')
+            .length.toLocaleString()}
+          accent
+          size="lg"
+        />
+        <StatsCard
+          label="Account pending"
+          value={finances
+            .filter((record) => record.accountStatus === 'pending')
+            .length.toLocaleString()}
+          size="lg"
+        />
+        <StatsCard
+          label="Account failed"
+          value={finances
+            .filter((record) => record.accountStatus === 'failed')
+            .length.toLocaleString()}
+          size="lg"
+        />
+        <StatsCard
+          label="Suspended"
+          value={finances
+            .filter((record) => record.isSuspended)
+            .length.toLocaleString()}
+          size="lg"
+        />
+      </div>
 
       <div
         className={
