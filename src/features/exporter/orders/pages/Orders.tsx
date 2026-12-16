@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store/store';
 import { useGetSellerOrders } from '../../hooks/useOrders';
-import { Loading } from '@/components/loading';
+import { PageLoading } from '@/components/loading';
 import Pagination from '../../components/pagination';
 import SelectDropDown from '@/components/SelectDropDown';
 import ExporterOrderCard from '../../orders/components/ExporterOrderCard';
@@ -91,11 +91,7 @@ export default function Orders() {
   };
 
   if (isPending) {
-    return (
-      <div className="h-[70vh] overflow-hidden justify-center flex items-center opacity-40">
-        <Loading />
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (isError) {
@@ -119,6 +115,9 @@ export default function Orders() {
 
   return (
     <section className="space-y-4">
+      <header className="mb-5">
+        <h2 className="helix-h2">Orders</h2>
+      </header>
       <section className="flex flex-col gap-3">
         <div className="flex flex-col gap-2 justify-between sm:flex-row lg:items-center">
           <CustomSearchInput

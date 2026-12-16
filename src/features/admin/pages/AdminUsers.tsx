@@ -52,6 +52,9 @@ const AdminUsers = () => {
   }, [setHeader]);
   return (
     <section className="space-y-6">
+      <header className="mb-5">
+        <h2 className="helix-h2">Users</h2>
+      </header>
       {/* Search + Role Filter */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <CustomSearchInput

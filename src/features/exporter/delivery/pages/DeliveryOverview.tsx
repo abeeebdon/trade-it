@@ -1,6 +1,6 @@
 'use client';
 
-import { Loading } from '@/components/loading';
+import { PageLoading } from '@/components/loading';
 import { useGetSellerOrders } from '../../hooks/useOrders';
 import CustomSelect from '@/components/form/CustomSelect';
 import { CustomSearchInput } from '@/components/form/CustomSearchInput';
@@ -64,11 +64,7 @@ export default function ExporterDeliveryOverview() {
   }, [allOrders, delivery, payment, search]);
 
   if (isPending) {
-    return (
-      <div className="h-[70vh] overflow-hidden justify-center flex items-center opacity-40">
-        <Loading />
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (isError) {
@@ -81,6 +77,9 @@ export default function ExporterDeliveryOverview() {
 
   return (
     <article className="flex flex-col gap-5">
+      <header className="mb-5">
+        <h2 className="helix-h2">Fulfillment Queue</h2>
+      </header>
       <section className="flex flex-col gap-3">
         <div className="flex flex-col gap-2 justify-between sm:flex-row lg:items-center">
           <CustomSearchInput

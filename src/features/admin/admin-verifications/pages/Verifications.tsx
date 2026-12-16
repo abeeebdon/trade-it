@@ -14,6 +14,9 @@ export default function AdminVerifications() {
 
   return (
     <main>
+      <header className="mb-5">
+        <h2 className="helix-h2">Verification Queue</h2>
+      </header>
       <div className="md:hidden">
         {isPending ? (
           <div className="space-y-4">

@@ -1,9 +1,29 @@
-import { FileText } from 'lucide-react';
+'use client';
 
+import { useState } from 'react';
+import { CheckCircle2, Eye, FileText, XCircle } from 'lucide-react';
+
+import DocumentActionsMenu from '@/components/DocumentActionsMenu';
+import WarningModal from '@/components/modals/WarningModal';
 import { StatusPill } from '@/features/shops/components/StatusPill';
 import { formatDateToMM } from '@/lib/func';
 
-import type { ExporterComplianceVault } from '../types/compliance';
+import type {
+  ComplianceDocument,
+  ComplianceDocumentStatus,
+  ExporterComplianceVault,
+} from '../types/compliance';
+import { resolveComplianceDocumentStatus } from '../utils';
+import ComplianceTableRow from './ComplianceTableRow';
+import RejectionModal from './RejectionModal';
+
+const DEFAULT_DOCUMENT_URL =
+  'https://jompstart.us-southeast-1.linodeobjects.com/products/16b216a5-b733-446e-861c-f18e57ef8bc6_img.jpeg';
+
+type DocumentAction = {
+  document: ComplianceDocument;
+  action: 'approve' | 'reject';
+};
 
 export function ComplianceDocumentVault({
   compliance,
@@ -11,6 +31,60 @@ export function ComplianceDocumentVault({
   compliance: ExporterComplianceVault;
 }) {
   const documents = compliance.documents;
+  const [statusOverrides, setStatusOverrides] = useState<
+    Record<string, ComplianceDocumentStatus>
+  >({});
+  const [pendingAction, setPendingAction] = useState<DocumentAction | null>(
+    null,
+  );
+  const [showError, setShowError] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState('');
+
+  const isReject = pendingAction?.action === 'reject';
+  const reasonRequired = isReject && !rejectionReason.trim();
+
+  const getStatus = (document: ComplianceDocument) =>
+    resolveComplianceDocumentStatus(
+      document.expiryDate,
+      statusOverrides[String(document.id)],
+    );
+
+  const openActionModal = (
+    document: ComplianceDocument,
+    action: DocumentAction['action'],
+  ) => {
+    setRejectionReason('');
+    setPendingAction({ document, action });
+  };
+
+  const closeActionModal = () => {
+    setPendingAction(null);
+    setRejectionReason('');
+  };
+
+  const handleView = (document: ComplianceDocument) => {
+    window.open(
+      document.documentPath || DEFAULT_DOCUMENT_URL,
+      '_blank',
+      'noopener,noreferrer',
+    );
+  };
+
+  const handleConfirmAction = () => {
+    if (!pendingAction) return;
+    const { document, action } = pendingAction;
+
+    if (action === 'reject' && !rejectionReason.trim()) {
+      setShowError(true);
+      return;
+    }
+
+    setStatusOverrides((prev) => ({
+      ...prev,
+      [String(document.id)]: action === 'approve' ? 'approved' : 'rejected',
+    }));
+    closeActionModal();
+  };
 
   return (
     <div className="w-full border-border rounded border">
@@ -43,39 +117,14 @@ export function ComplianceDocumentVault({
                 </thead>
                 <tbody>
                   {documents.map((d) => (
-                    <tr key={String(d.id)} data-testid={`doc-${d.id}`}>
-                      <td>
-                        <div className="flex items-center gap-2">
-                          <FileText
-                            size={16}
-                            className="text-primary shrink-0"
-                          />
-                          <span>{d.documentType}</span>
-                        </div>
-                      </td>
-                      <td className="text-[12px]">
-                        {d.issuingAuthority || '—'}
-                      </td>
-                      <td className="font-mono text-[12px] text-muted">
-                        {d.issuedDate ? formatDateToMM(d.issuedDate) : '—'}
-                      </td>
-                      <td className="font-mono text-[12px]">
-                        {d.expiryDate ? formatDateToMM(d.expiryDate) : '—'}
-                      </td>
-                      <td>
-                        <StatusPill status={d.status} />
-                      </td>
-                      <td className="text-[12px]">
-                        <a
-                          href="https://jompstart.us-southeast-1.linodeobjects.com/products/16b216a5-b733-446e-861c-f18e57ef8bc6_img.jpeg"
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-primary text-xs hover:underline"
-                        >
-                          View
-                        </a>
-                      </td>
-                    </tr>
+                    <ComplianceTableRow
+                      key={String(d.id)}
+                      document={d}
+                      status={getStatus(d)}
+                      onView={() => handleView(d)}
+                      onApprove={() => openActionModal(d, 'approve')}
+                      onReject={() => openActionModal(d, 'reject')}
+                    />
                   ))}
                 </tbody>
               </table>
@@ -100,7 +149,7 @@ export function ComplianceDocumentVault({
                         </div>
                       </div>
                     </div>
-                    <StatusPill status={d.status} />
+                    <StatusPill status={getStatus(d)} />
                   </div>
 
                   <div className="flex flex-wrap items-center gap-4 pl-6 text-[11px] font-mono text-muted">
@@ -114,9 +163,9 @@ export function ComplianceDocumentVault({
                       Expiry{' '}
                       <span
                         className={
-                          d.status === 'expired'
+                          getStatus(d) === 'expired'
                             ? 'text-[#E74C3C]'
-                            : d.status === 'expiring_soon'
+                            : getStatus(d) === 'expiring_soon'
                               ? 'text-primary'
                               : 'text-text'
                         }
@@ -124,14 +173,36 @@ export function ComplianceDocumentVault({
                         {d.expiryDate ? formatDateToMM(d.expiryDate) : '—'}
                       </span>
                     </span>
-                    <a
-                      href={d.documentPath}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-primary text-xs font-sans hover:underline"
-                    >
-                      View
-                    </a>
+                    <div className="ml-auto">
+                      <DocumentActionsMenu
+                        actions={[
+                          {
+                            label: 'View',
+                            icon: <Eye size={15} />,
+                            onClick: () => handleView(d),
+                          },
+                          {
+                            label: 'Approve',
+                            icon: (
+                              <CheckCircle2
+                                size={15}
+                                className="text-[#1A7A6E]"
+                              />
+                            ),
+                            onClick: () => openActionModal(d, 'approve'),
+                            tone: 'success',
+                          },
+                          {
+                            label: 'Reject',
+                            icon: (
+                              <XCircle size={15} className="text-[#E74C3C]" />
+                            ),
+                            onClick: () => openActionModal(d, 'reject'),
+                            tone: 'danger',
+                          },
+                        ]}
+                      />
+                    </div>
                   </div>
                 </div>
               ))}
@@ -139,6 +210,33 @@ export function ComplianceDocumentVault({
           </>
         )}
       </div>
+
+      <WarningModal
+        open={Boolean(pendingAction)}
+        onClose={closeActionModal}
+        onConfirm={handleConfirmAction}
+        // confirmDisabled={reasonRequired}
+        label={
+          pendingAction?.action === 'reject'
+            ? 'Reject document'
+            : 'Approve document'
+        }
+        btnText={pendingAction?.action === 'reject' ? 'Reject' : 'Approve'}
+        text={
+          pendingAction
+            ? `Are you sure you want to ${pendingAction.action} "${pendingAction.document.documentType}"?`
+            : ''
+        }
+      >
+        {isReject && (
+          <RejectionModal
+            setShowError={setShowError}
+            showError={showError}
+            value={rejectionReason}
+            onChange={setRejectionReason}
+          />
+        )}
+      </WarningModal>
     </div>
   );
 }

@@ -59,6 +59,9 @@ export default function WithdrawalAccounts() {
 
   return (
     <main className="overflow-auto w-full h-full max-w-2xl">
+      <header className="mb-5">
+        <h2 className="helix-h2">Withdrawal Accounts</h2>
+      </header>
       <BackButton title="Back to Finance" path="/exporter/finance" />
       <p className="text-[13px] text-muted my-4 leading-relaxed">
         Save your destination bank accounts once.{' '}

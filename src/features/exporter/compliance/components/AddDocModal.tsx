@@ -12,6 +12,8 @@ import {
 
 import InputField from '@/components/form/InputFIeld';
 import { useSubmitComplianceDoc } from '../hooks/useGetCompliance';
+import type { ComplianceDocument } from '../types/compliance';
+import Image from 'next/image';
 
 const DOC_TYPES = [
   'SON Certification',
@@ -26,11 +28,16 @@ const DOC_TYPES = [
 
 interface AddDocModalProps {
   onClose: () => void;
+  document?: ComplianceDocument;
 }
 
-export default function AddDocModal({ onClose }: AddDocModalProps) {
+export default function AddDocModal({ onClose, document }: AddDocModalProps) {
   const { mutateAsync, isPending } = useSubmitComplianceDoc();
   const [File, setFile] = useState<File | null>();
+  const docTypes =
+    document && !DOC_TYPES.includes(document.documentType)
+      ? [document.documentType, ...DOC_TYPES]
+      : DOC_TYPES;
 
   const {
     register,
@@ -41,10 +48,10 @@ export default function AddDocModal({ onClose }: AddDocModalProps) {
   } = useForm<AddComplianceDocType>({
     resolver: zodResolver(addComplianceDocSchema),
     defaultValues: {
-      DocumentType: DOC_TYPES[0],
-      IssuedDate: '',
-      IssuingAuthority: '',
-      ExpiryDate: '',
+      DocumentType: document?.documentType ?? DOC_TYPES[0],
+      IssuedDate: document?.issuedDate?.slice(0, 10) ?? '',
+      IssuingAuthority: document?.issuingAuthority ?? '',
+      ExpiryDate: document?.expiryDate?.slice(0, 10) ?? '',
       file_url: '',
       original_filename: '',
     },
@@ -94,7 +101,9 @@ export default function AddDocModal({ onClose }: AddDocModalProps) {
         onClick={(e) => e.stopPropagation()}
         className="helix-card p-6 w-[90%] max-w-lg"
       >
-        <h3 className="helix-h3">Add compliance document</h3>
+        <h3 className="helix-h3">
+          {document ? 'Update compliance document' : 'Add compliance document'}
+        </h3>
 
         <form onSubmit={handleSubmit(save)} className="space-y-3 mt-4">
           {/* Document Type */}
@@ -102,7 +111,7 @@ export default function AddDocModal({ onClose }: AddDocModalProps) {
             <label className="helix-label">Document type</label>
 
             <select className="helix-input" {...register('DocumentType')}>
-              {DOC_TYPES.map((t) => (
+              {docTypes.map((t) => (
                 <option key={t} value={t}>
                   {t}
                 </option>
@@ -142,6 +151,17 @@ export default function AddDocModal({ onClose }: AddDocModalProps) {
           </div>
 
           {/* File */}
+          {document && (
+            <div className="size-25">
+              <Image
+                src={document.documentPath}
+                alt="Document"
+                width={100}
+                height={100}
+                className="rounded-md size-full"
+              />
+            </div>
+          )}
           <div>
             <label className="helix-label">File</label>
 
@@ -174,7 +194,11 @@ export default function AddDocModal({ onClose }: AddDocModalProps) {
               disabled={isPending}
               className="helix-btn-primary flex-1"
             >
-              {isPending ? 'Saving…' : 'Save document'}
+              {isPending
+                ? 'Saving…'
+                : document
+                  ? 'Update document'
+                  : 'Save document'}
             </button>
           </div>
         </form>

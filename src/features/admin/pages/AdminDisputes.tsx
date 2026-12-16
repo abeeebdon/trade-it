@@ -18,6 +18,9 @@ export default function AdminDisputes() {
   }, []);
   return (
     <main>
+      <header className="mb-5">
+        <h2 className="helix-h2">Disputes</h2>
+      </header>
       {loading ? (
         <div className="space-y-4">
           {Array.from({ length: 4 }).map((_, i) => (

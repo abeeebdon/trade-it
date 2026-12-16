@@ -7,7 +7,7 @@ import { RotateCcw } from 'lucide-react';
 import BackButton from '@/components/buttons/BackButton';
 import DetailField from '@/components/custom/DetailField';
 import DetailSection from '@/components/custom/DetailSection';
-import { Loading } from '@/components/loading';
+import { PageLoading } from '@/components/loading';
 import WarningModal from '@/components/modals/WarningModal';
 import { StatusPill } from '@/features/shops/components/StatusPill';
 import { cn } from '@/lib/cn';
@@ -50,11 +50,7 @@ const FinanceOnboardingPage = () => {
   }
 
   if (!details) {
-    return (
-      <div className="flex h-[60vh] items-center justify-center">
-        <Loading />
-      </div>
-    );
+    return <PageLoading />;
   }
 
   const { user, verification, anchorAccounts, steps, activeStep } = details;

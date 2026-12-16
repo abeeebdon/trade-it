@@ -99,6 +99,9 @@ export default function AdminWaitlist() {
   };
   return (
     <main>
+      <header className="mb-5">
+        <h2 className="helix-h2">Waitlist</h2>
+      </header>
       <header className="flex mb-4 justify-end">
         <div className="flex items-center gap-2 flex-wrap">
           <Link href="/" className="helix-btn-secondary">

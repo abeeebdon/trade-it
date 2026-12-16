@@ -6,8 +6,9 @@ import { Send } from 'lucide-react';
 
 import BackButton from '@/components/buttons/BackButton';
 import PressableBtn from '@/components/buttons/PressableBtn';
+import StatsCard from '@/components/card/StatsCard';
 import CustomSelect from '@/components/form/CustomSelect';
-import { Loading } from '@/components/loading';
+import { PageLoading } from '@/components/loading';
 import { StatusPill } from '@/features/shops/components/StatusPill';
 import { formatDateTime, formatNGN } from '@/lib/func';
 import { ALL_FILTER } from '@/lib/orderFilters';
@@ -49,11 +50,7 @@ const FinanceDetailsPage = () => {
   }
 
   if (isPending) {
-    return (
-      <div className="flex h-[60vh] items-center justify-center">
-        <Loading />
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (isError || !user) {
@@ -217,17 +214,13 @@ function FinanceDetailsContent({
         <section className="space-y-4">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
             {stats.map((stat) => (
-              <div key={stat.label} className="helix-card p-4">
-                <p className="helix-label">{stat.label}</p>
-                <p
-                  className={`mt-1 font-mono text-[15px] font-semibold ${
-                    stat.accent ? 'text-primary' : 'text-text'
-                  }`}
-                >
-                  {stat.value}
-                </p>
-                <p className="mt-0.5 text-[10px] text-muted">{stat.hint}</p>
-              </div>
+              <StatsCard
+                key={stat.label}
+                label={stat.label}
+                value={stat.value}
+                hint={stat.hint}
+                accent={stat.accent}
+              />
             ))}
           </div>
         </section>

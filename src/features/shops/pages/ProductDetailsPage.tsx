@@ -2,7 +2,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useGetProductById } from '@/features/exporter/hooks/useProducts';
-import { Loading } from '@/components/loading';
+import { PageLoading } from '@/components/loading';
 import { ProductData } from '@/features/exporter/api/productsApi';
 import ProductDetailsCarousel from '../components/ProductDetailsCarousel';
 import ProductImageZoom from '../components/ProductImageZoom';
@@ -39,12 +39,7 @@ const ProductDetailsPage = () => {
     setIsZoomOpen(true);
   }, []);
 
-  if (isPending)
-    return (
-      <div className="flex justify-center items-center h-[60vh]">
-        <Loading />
-      </div>
-    );
+  if (isPending) return <PageLoading />;
 
   return (
     <section className="md:flex  gap-8">

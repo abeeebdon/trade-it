@@ -25,6 +25,9 @@ export default function AdminOverview() {
 
   return (
     <main>
+      <header className="mb-5">
+        <h2 className="helix-h2">Admin Overview</h2>
+      </header>
       <div className="grid md:grid-cols-4 gap-4 mb-8">
         {isPending ? (
           Array.from({ length: 4 }).map((_, i) => <StatSkeleton key={i} />)

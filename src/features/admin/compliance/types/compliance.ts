@@ -2,7 +2,9 @@ export type ComplianceDocumentStatus =
   | 'active'
   | 'expired'
   | 'expiring_soon'
-  | 'pending';
+  | 'pending'
+  | 'approved'
+  | 'rejected';
 
 export interface ComplianceDocument {
   id: number | string;

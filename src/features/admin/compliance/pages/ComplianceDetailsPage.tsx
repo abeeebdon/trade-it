@@ -3,7 +3,9 @@
 import { useSearchParams } from 'next/navigation';
 
 import BackButton from '@/components/buttons/BackButton';
-import { Loading } from '@/components/loading';
+import StatsCard from '@/components/card/StatsCard';
+import { PageLoading } from '@/components/loading';
+import ComplianceScoreCard from '@/features/exporter/components/ComplianceScoreCard';
 import MissingDocsCard from '@/features/exporter/compliance/components/MissingDocsCard';
 
 import { ComplianceDocumentVault } from '../components/ComplianceDocumentVault';
@@ -30,11 +32,7 @@ const ComplianceDetailsPage = () => {
   }
 
   if (isPending) {
-    return (
-      <div className="flex h-[60vh] items-center justify-center">
-        <Loading />
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (isError || !data) {
@@ -71,36 +69,6 @@ const ComplianceDetailsPage = () => {
   const exporterEmail = data.exporter?.email;
   const documentCount = compliance.documentCount || compliance.documents.length;
 
-  const stats = [
-    {
-      label: 'Documents submitted',
-      value: documentCount,
-      hint: 'Uploaded to the vault',
-      accent: false,
-    },
-    {
-      label: 'Compliance score',
-      value: formatComplianceScore(
-        compliance.complianceScore,
-        compliance.maxScore,
-      ),
-      hint: 'Overall score',
-      accent: true,
-    },
-    {
-      label: 'Missing documents',
-      value: compliance.missingDocuments.length,
-      hint: 'Required but not uploaded',
-      accent: compliance.missingDocuments.length > 0,
-    },
-    {
-      label: 'Sectors tracked',
-      value: compliance.sectorScores.length,
-      hint: 'Score breakdown',
-      accent: false,
-    },
-  ];
-
   return (
     <main className="w-full">
       <article className="space-y-6">
@@ -125,24 +93,34 @@ const ComplianceDetailsPage = () => {
         </section>
 
         <section className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {stats.map((stat) => (
-            <div key={stat.label} className="helix-card p-4">
-              <p className="helix-label">{stat.label}</p>
-              <p
-                className={`mt-1 font-mono text-[15px] font-semibold ${
-                  stat.accent ? 'text-primary' : 'text-text'
-                }`}
-              >
-                {stat.value}
-              </p>
-              <p className="mt-0.5 text-[10px] text-muted">{stat.hint}</p>
-            </div>
-          ))}
+          <StatsCard
+            label="Documents submitted"
+            value={documentCount}
+            hint="Uploaded to the vault"
+          />
+          <StatsCard
+            label="Compliance score"
+            value={formatComplianceScore(
+              compliance.complianceScore,
+              compliance.maxScore,
+            )}
+            hint="Overall score"
+            accent
+          />
+          <StatsCard
+            label="Missing documents"
+            value={compliance.missingDocuments.length}
+            hint="Required but not uploaded"
+            accent={compliance.missingDocuments.length > 0}
+          />
+          <StatsCard
+            label="Sectors tracked"
+            value={compliance.sectorScores.length}
+            hint="Score breakdown"
+          />
         </section>
 
-        <article className="flex md:flex-row flex-col gap-6">
-          <ComplianceDocumentVault compliance={compliance} />
-        </article>
+        <ComplianceDocumentVault compliance={compliance} />
 
         <article className="grid md:grid-cols-2 gap-5">
           <MissingDocsCard score={compliance.missingDocuments} />

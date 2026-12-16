@@ -2,6 +2,7 @@
 
 import Loader from '@/components/buttons/Loader';
 import { X } from 'lucide-react';
+import { ReactNode } from 'react';
 
 type LogoutModalProps = {
   open: boolean;
@@ -11,6 +12,8 @@ type LogoutModalProps = {
   label: string;
   btnText: string;
   text: string;
+  children?: ReactNode;
+  confirmDisabled?: boolean;
 };
 
 const WarningModal = ({
@@ -21,6 +24,8 @@ const WarningModal = ({
   btnText,
   label,
   text,
+  children,
+  confirmDisabled = false,
 }: LogoutModalProps) => {
   if (!open) return null;
 
@@ -48,6 +53,8 @@ const WarningModal = ({
 
         <p className="text-sm text-[#9CA3AF] mt-2">{text}</p>
 
+        {children && <div className="mt-4">{children}</div>}
+
         {/* actions */}
         <div className="flex flex-wrap sm:flex-nowrap gap-3 mt-6">
           <button
@@ -61,7 +68,7 @@ const WarningModal = ({
           <button
             onClick={onConfirm}
             className="helix-btn-primary flex-1 "
-            disabled={loading}
+            disabled={loading || confirmDisabled}
           >
             {loading ? <Loader /> : btnText}
           </button>

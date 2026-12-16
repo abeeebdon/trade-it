@@ -8,7 +8,7 @@ import {
   useRemoveItemFromList,
   useAddAllToCart,
 } from '../hooks/useShoppingLists';
-import { Loading } from '@/components/loading';
+import { PageLoading } from '@/components/loading';
 import { ShoppingListItem } from '../types';
 import Loader from '@/components/buttons/Loader';
 import PressableBtn from '@/components/buttons/PressableBtn';
@@ -26,11 +26,7 @@ const ListDetailsPage = () => {
   const list = data?.data;
 
   if (isLoading) {
-    return (
-      <div className="flex justify-center items-center h-[60vh]">
-        <Loading />
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (!list) {

@@ -133,6 +133,9 @@ export default function CreateProduct() {
   };
   return (
     <section className="w-full max-w-2xl">
+      <header className="mb-5">
+        <h2 className="helix-h2">Create Product</h2>
+      </header>
       <BackButton />
 
       <form

@@ -2,7 +2,7 @@
 
 import type { OnboardingStep } from '../../types/exporter';
 import { useGetExporterOnboardingDetails } from '../hooks/useGetOnboarding';
-import { Loading } from '@/components/loading';
+import { LogoLoader } from '@/components/loading';
 import OnboardingStepper from '../components/OnboardingStepper';
 import PersonalDetailsStep from '../components/steps/PersonalDetailsStep';
 import BusinessProfileStep from '../components/steps/BusinessProfileStep';
@@ -50,47 +50,49 @@ export default function Onboarding() {
   ];
 
   return (
-    <div className="max-w-4xl h-full flex flex-col min-[800px]:flex-row min-[800px]:flex-nowrap gap-5">
-      <OnboardingStepper
-        steps={steps}
-        currentStep={currentStep}
-        maxStep={5}
-        setCurrentStep={handleStepClick}
-      />
+    <>
+      <div className="max-w-4xl h-full flex flex-col min-[800px]:flex-row min-[800px]:flex-nowrap gap-5">
+        <OnboardingStepper
+          steps={steps}
+          currentStep={currentStep}
+          maxStep={5}
+          setCurrentStep={handleStepClick}
+        />
 
-      <section className="w-full min-w-0 flex-1 space-y-6">
-        {isPending || !data ? (
-          <article className="helix-card p-5 min-h-60 flex items-center justify-center">
-            <Loading size="md" />
-          </article>
-        ) : (
-          <>
-            {currentStep === 1 && (
-              <PersonalDetailsStep
-                officers={officers}
-                onNext={() => handleStepClick(2)}
-              />
-            )}
+        <section className="w-full min-w-0 flex-1 md:mt-16 space-y-6">
+          {isPending || !data ? (
+            <article className="helix-card p-5 min-h-60 flex items-center justify-center">
+              <LogoLoader />
+            </article>
+          ) : (
+            <>
+              {currentStep === 1 && (
+                <PersonalDetailsStep
+                  officers={officers}
+                  onNext={() => handleStepClick(2)}
+                />
+              )}
 
-            {currentStep === 2 && (
-              <BusinessProfileStep
-                biz={data}
-                isApproved={isApproved}
-                isUnderReview={isUnderReview}
-                onSubmit={() => handleStepClick(3)}
-              />
-            )}
+              {currentStep === 2 && (
+                <BusinessProfileStep
+                  biz={data}
+                  isApproved={isApproved}
+                  isUnderReview={isUnderReview}
+                  onSubmit={() => handleStepClick(3)}
+                />
+              )}
 
-            {currentStep === 3 && (
-              <AccountsDetailsStep
-                biz={data}
-                isApproved={isApproved}
-                isUnderReview={isUnderReview}
-              />
-            )}
-          </>
-        )}
-      </section>
-    </div>
+              {currentStep === 3 && (
+                <AccountsDetailsStep
+                  biz={data}
+                  isApproved={isApproved}
+                  isUnderReview={isUnderReview}
+                />
+              )}
+            </>
+          )}
+        </section>
+      </div>
+    </>
   );
 }

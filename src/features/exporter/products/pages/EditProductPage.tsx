@@ -206,6 +206,9 @@ function EditProductForm({
 
   return (
     <section className="w-full max-w-2xl py-6">
+      <header className="mb-5">
+        <h2 className="helix-h2">Edit Product</h2>
+      </header>
       <BackButton />
 
       <form

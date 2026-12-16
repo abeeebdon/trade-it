@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { CustomSearchInput } from '@/components/form/CustomSearchInput';
 import { useDebounce } from '@/components/debounce/useDebounce';
 import SelectDropDown from '@/components/SelectDropDown';
-import { Loading } from '@/components/loading';
+import { PageLoading } from '@/components/loading';
 
 import { useGetShopifyCustomers } from '../hooks/useGetShopifyCustomers';
 import { CustomersTable } from '../components/CustomersTable';
@@ -36,11 +36,7 @@ const CustomerManagementPage = () => {
   };
 
   if (isPending) {
-    return (
-      <div className="flex h-[60vh] items-center justify-center">
-        <Loading />
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (isError) {
@@ -63,6 +59,9 @@ const CustomerManagementPage = () => {
 
   return (
     <main className="space-y-5">
+      <header className="mb-5">
+        <h2 className="helix-h2">Customers</h2>
+      </header>
       <div className="flex  justify-end gap-4">
         <CustomSearchInput
           className="md:max-w-sm"

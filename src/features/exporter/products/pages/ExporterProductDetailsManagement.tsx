@@ -11,7 +11,7 @@ import {
   usePublishProductToShopify,
 } from '../../hooks/useProducts';
 import { ProductData } from '../../api/productsApi';
-import { Loading } from '@/components/loading';
+import { PageLoading } from '@/components/loading';
 import { StatusPill } from '@/features/shops/components/StatusPill';
 import { getStatusId } from '../components/helpers';
 import { formatUSD } from '@/lib/func';
@@ -54,11 +54,7 @@ export const ExporterProductDetailsManagement = () => {
   };
 
   if (isPending) {
-    return (
-      <div className="flex justify-center items-center h-[60vh]">
-        <Loading />
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (isError || !product.id) {

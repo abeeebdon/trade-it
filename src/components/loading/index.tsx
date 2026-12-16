@@ -1,3 +1,5 @@
+import JompShopLogo from '@/assets/JompShopIcon';
+
 type Props = {
   className?: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
@@ -18,6 +20,24 @@ export const Loading = ({ className, size = 'lg' }: Props) => {
   );
 };
 
+export const LogoLoader = ({ className }: { className?: string }) => {
+  return (
+    <div className={`relative grid place-items-center ${className ?? ''}`}>
+      {/* Expanding background halos */}
+      <span
+        aria-hidden
+        className="logo-ripple pointer-events-none absolute size-20 rounded-2xl bg-primary/20"
+      />
+      <span
+        aria-hidden
+        className="logo-ripple logo-ripple-delay pointer-events-none absolute size-20 rounded-2xl bg-primary/20"
+      />
+
+      <JompShopLogo className="relative size-20 animate-pulse" />
+    </div>
+  );
+};
+
 type PageLoadingProps = {
   className?: string;
   message?: string;
@@ -28,7 +48,7 @@ export const PageLoading = ({ className, message }: PageLoadingProps) => {
     <div
       className={`flex flex-col items-center justify-center min-h-[60vh] gap-4 ${className ?? ''}`}
     >
-      <Loading size="lg" />
+      <LogoLoader />
       {message && <p className="text-muted text-sm animate-pulse">{message}</p>}
     </div>
   );

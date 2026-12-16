@@ -141,6 +141,9 @@ const AdminProductPage = () => {
   // ── Data ───────────────────────────────────────────
   return (
     <div className="space-y-6">
+      <header className="mb-5">
+        <h2 className="helix-h2">Products</h2>
+      </header>
       <AdminProductsToolbar
         search={search}
         onSearchChange={handleSearchChange}

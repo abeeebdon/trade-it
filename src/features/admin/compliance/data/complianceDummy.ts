@@ -5,6 +5,7 @@ import type {
   ExporterComplianceDetails,
   ExporterComplianceVault,
 } from '../types/compliance';
+import { resolveComplianceDocumentStatus } from '../utils';
 
 /**
  * Dummy admin compliance data until the admin compliance endpoints are ready.
@@ -92,12 +93,10 @@ const buildDocuments = (exporter: ComplianceExporter): ComplianceDocument[] => {
 
   return DOCUMENT_TEMPLATES.slice(0, count).map((template, index) => {
     const issueMonth = String((index % 9) + 1).padStart(2, '0');
-    const status =
+    const expiryDate =
       exporter.complianceScore < 50 && index === 0
-        ? 'expired'
-        : exporter.complianceScore < 80 && index === count - 1
-          ? 'expiring_soon'
-          : 'active';
+        ? '2026-11-01'
+        : '2027-06-30';
 
     return {
       id: Number(exporter.id) * 100 + index + 1,
@@ -105,9 +104,9 @@ const buildDocuments = (exporter: ComplianceExporter): ComplianceDocument[] => {
       fileName: `${template.documentType.toLowerCase().replace(/\s+/g, '-')}.pdf`,
       issuingAuthority: template.issuingAuthority,
       issuedDate: `2026-${issueMonth}-15`,
-      expiryDate: status === 'expired' ? '2026-11-01' : '2027-06-30',
+      expiryDate,
       documentPath: '',
-      status,
+      status: resolveComplianceDocumentStatus(expiryDate),
     };
   });
 };

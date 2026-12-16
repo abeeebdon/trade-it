@@ -70,6 +70,9 @@ export default function Credit() {
 
   return (
     <div className="relative min-h-[70vh]">
+      <header className="mb-5">
+        <h2 className="helix-h2">Credit</h2>
+      </header>
       {/* Blurred page preview */}
       <div className="pointer-events-none select-none blur-xs opacity-70">
         <CreditPartnerBanner />

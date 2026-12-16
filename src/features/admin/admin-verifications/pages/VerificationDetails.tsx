@@ -6,7 +6,7 @@ import { Check, X } from 'lucide-react';
 import { formatDateTime } from '@/lib/func';
 import { StatusPill } from '@/features/shops/components/StatusPill';
 import BackButton from '@/components/buttons/BackButton';
-import { Loading } from '@/components/loading';
+import { PageLoading } from '@/components/loading';
 import DetailSection from '@/components/custom/DetailSection';
 import DetailField from '@/components/custom/DetailField';
 import { useGetVerificationById } from '../hooks/useGetAdminVerifications';
@@ -55,11 +55,7 @@ const AdminVerificationDetails = () => {
   }
 
   if (isPending) {
-    return (
-      <div className="flex justify-center items-center h-[60vh]">
-        <Loading />
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (isError || !verification) {

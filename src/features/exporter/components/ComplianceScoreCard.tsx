@@ -1,59 +1,51 @@
 'use client';
 
-import { ComplianceVaultData } from '../compliance/types/compliance';
+import StatsCard from '@/components/card/StatsCard';
+
+type SectorScoreEntry = {
+  sector: string;
+  score: number;
+  maxScore: number;
+};
+
+type ComplianceScoreData = {
+  complianceScore: number;
+  maxScore?: number;
+  sectorScores?: SectorScoreEntry[];
+};
 
 interface ComplianceScoreCardProps {
-  score: ComplianceVaultData | undefined;
+  score: ComplianceScoreData | undefined;
 }
 
 export default function ComplianceScoreCard({
   score,
 }: ComplianceScoreCardProps) {
-  const value = score?.complianceScore ?? 0;
-  const color = value >= 80 ? '#1A7A6E' : value >= 50 ? '#C9922A' : '#E74C3C';
+  const maxScore = score?.maxScore || 100;
 
   return (
-    <div className="helix-card p-6">
-      <div className="helix-label">Compliance Score</div>
-      <div className="font-mono text-5xl font-bold mt-2 text-text">
-        {score?.complianceScore ?? '—'}
-        <span className="text-muted text-xl">/100</span>
-      </div>
+    <div className="space-y-4  grid grid-cols-1 sm:grid-cols-2  md:grid-cols-4 gap-4 md:gap-6 h-fit ">
+      {/* Overall score card */}
+      <StatsCard
+        label="Compliance Score"
+        className="p-4 size-full "
+        value={
+          <>
+            {score?.complianceScore ?? '—'}
+            <span className="text-muted text-xl">/{maxScore}</span>
+          </>
+        }
+      />
 
-      {/* Progress bar */}
-      <div className="mt-4 h-2 bg-bg rounded-full overflow-hidden">
-        <div
-          className="h-full rounded-full transition-all duration-700"
-          style={{ width: `${value}%`, backgroundColor: color }}
+      {score?.sectorScores?.map((sector) => (
+        <StatsCard
+          key={sector.sector}
+          label={sector.sector.replace('-', ' ')}
+          labelClassName="uppercase tracking-wider"
+          value={`${sector.score}/${sector.maxScore}`}
+          className="p-4 size-full "
         />
-      </div>
-
-      {/* Category breakdown */}
-      {score?.sectorScores && (
-        <div className="mt-5 space-y-2">
-          {score?.sectorScores?.map(({ sector, score, maxScore }) => (
-            <div key={sector}>
-              <div className="flex justify-between text-[11px] mb-1">
-                <span className="uppercase tracking-wider text-muted">
-                  {sector.replace('-', ' ')}
-                </span>
-                <span className="font-mono text-text">
-                  {score}/{maxScore}
-                </span>
-              </div>
-              <div className="h-1 bg-bg rounded-full overflow-hidden">
-                <div
-                  className="h-full rounded-full"
-                  style={{
-                    width: `${Math.round((score / maxScore) * 100)}%`,
-                    backgroundColor: color,
-                  }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      ))}
     </div>
   );
 }
