@@ -95,7 +95,7 @@ const AdminCategoriesManagement = () => {
   const categories: ProductCategory[] = data?.data ?? [];
 
   return (
-    <main className="min-h-[70vh]">
+    <main className="mt-6">
       {/* Header */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>

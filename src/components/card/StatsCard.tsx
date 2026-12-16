@@ -14,6 +14,7 @@ type StatsCardProps = {
   labelClassName?: string;
   icon?: ReactNode;
   children?: ReactNode;
+  isLoading?: boolean;
 };
 
 const valueSizeClasses: Record<StatsCardSize, string> = {
@@ -32,7 +33,26 @@ const StatsCard = ({
   labelClassName,
   icon,
   children,
+  isLoading = false,
 }: StatsCardProps) => {
+  if (isLoading) {
+    return (
+      <div
+        className={cn('helix-card p-4 animate-pulse', className)}
+        aria-busy="true"
+      >
+        <div className={cn(icon && 'flex items-start justify-between gap-2')}>
+          <div className="flex-1 space-y-2">
+            <div className="h-3 w-24 rounded bg-text/10" />
+            <div className="h-6 w-16 rounded bg-text/20" />
+            {hint && <div className="h-2.5 w-32 rounded bg-text/10" />}
+          </div>
+          {icon && <div className="h-5 w-5 shrink-0 rounded bg-text/10" />}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={cn('helix-card p-4', className)}>
       <div className={cn(icon && 'flex items-start justify-between gap-2')}>

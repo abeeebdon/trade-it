@@ -1,14 +1,19 @@
 'use client';
 
+import CustomSelect, {
+  type CustomSelectOption,
+} from '@/components/form/CustomSelect';
 import { CustomSearchInput } from '@/components/form/CustomSearchInput';
 
 export type ProductStatusFilter = '' | 'Draft' | 'Active' | 'Archived';
 
-const statusFilters: [ProductStatusFilter, string][] = [
-  ['', 'All'],
-  ['Draft', 'Draft'],
-  ['Active', 'Active'],
-  ['Archived', 'Archived'],
+const ALL_FILTER = 'all';
+
+const statusFilters: CustomSelectOption[] = [
+  { label: 'All', value: ALL_FILTER },
+  { label: 'Draft', value: 'Draft' },
+  { label: 'Active', value: 'Active' },
+  { label: 'Archived', value: 'Archived' },
 ];
 
 interface AdminProductsToolbarProps {
@@ -27,33 +32,25 @@ export default function AdminProductsToolbar({
   totalRecords,
 }: AdminProductsToolbarProps) {
   return (
-    <div className="helix-card px-5 py-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div className=" py-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <CustomSearchInput
+        className="md:max-w-80"
+        value={search}
+        onChange={onSearchChange}
+        placeholder="Search products..."
+      />
       <div className="flex flex-wrap gap-2 items-center">
-        {statusFilters.map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => onStatusChange(value)}
-            className={`px-3 py-1.5 rounded-full min-w-20 text-[12px] border transition-colors ${
-              status === value
-                ? 'bg-primary text-bg border-primary'
-                : 'border-secondary/40 text-muted hover:border-secondary hover:text-text'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex items-center gap-3">
-        <span className="hidden sm:inline text-[13px] text-muted whitespace-nowrap">
-          Total records: <strong className="text-text">{totalRecords}</strong>
-        </span>
-        <CustomSearchInput
-          className="sm:w-64"
-          value={search}
-          onChange={onSearchChange}
-          placeholder="Search products..."
+        <CustomSelect
+          className="w-full sm:w-45"
+          size="sm"
+          placeholder="Status"
+          value={status === '' ? ALL_FILTER : status}
+          onValueChange={(value) =>
+            onStatusChange(
+              value === ALL_FILTER ? '' : (value as ProductStatusFilter),
+            )
+          }
+          options={statusFilters}
         />
       </div>
     </div>

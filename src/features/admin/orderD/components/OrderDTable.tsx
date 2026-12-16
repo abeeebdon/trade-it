@@ -35,15 +35,14 @@ export default function OrderDTable({
             <thead>
               <tr>
                 <th className={headCell}>Order</th>
-                <th className={headCell}>Delivery Date</th>
+                <th className={headCell}>Delivery</th>
                 <th className={headCell}>Customer</th>
                 <th className={headCell}>Product</th>
                 <th className={headCell}>Qty</th>
                 <th className={headCell}>Channel</th>
                 <th className={headCell}>Total</th>
-                <th className={headCell}>Payment status</th>
-                <th className={headCell}>Fulfillment status</th>
-                <th className={headCell}>Tracking</th>
+                <th className={headCell}>Payment</th>
+                <th className={headCell}>Fulfillment</th>
                 <th className={headCell}>Status</th>
               </tr>
             </thead>
@@ -89,9 +88,6 @@ export default function OrderDTable({
 
                     <td className={cn(cell, 'whitespace-nowrap')}>
                       <p className="text-text">{order.shipTo}</p>
-                      {order.email && (
-                        <p className="text-[10px] text-muted">{order.email}</p>
-                      )}
                     </td>
 
                     <td className={cell}>
@@ -136,21 +132,6 @@ export default function OrderDTable({
 
                     <td className={cell}>
                       <FulfillmentPill status={order.fulfillmentStatus} />
-                    </td>
-
-                    <td className={cn(cell, 'text-[12px] whitespace-nowrap')}>
-                      {order.trackingNumber || order.courierName ? (
-                        <span className="inline-flex items-center gap-1.5 text-muted">
-                          {order.courierName || order.trackingNumber}
-                          {order.courierName && order.trackingNumber && (
-                            <span className="font-mono text-[10px]">
-                              · {order.trackingNumber}
-                            </span>
-                          )}
-                        </span>
-                      ) : (
-                        <span className="text-muted">—</span>
-                      )}
                     </td>
 
                     <td className={cn(cell, 'whitespace-nowrap')}>

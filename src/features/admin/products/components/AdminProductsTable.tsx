@@ -35,62 +35,70 @@ function ProductThumbnail({ product }: { product: AdminProduct }) {
 
 export function AdminProductsTable({ products }: { products: AdminProduct[] }) {
   return (
-    <div className="hidden md:block overflow-hidden rounded-lg border border-border bg-surface">
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left">
-          <thead>
-            <tr>
-              <th className={headCell}>Product</th>
-              <th className={headCell}>Category</th>
-              <th className={headCell}>Price</th>
-              <th className={headCell}>MOQ</th>
-              <th className={headCell}>Unit</th>
-              <th className={headCell}>Source</th>
-              <th className={headCell}>Status</th>
-            </tr>
-          </thead>
-          <tbody className="[&_tr:last-child_td]:border-b-0">
-            {products.map((product) => (
-              <tr
-                key={product.id}
-                className="transition-colors hover:bg-primary/5"
-              >
-                <td className={cell}>
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <ProductThumbnail product={product} />
-                    <div className="min-w-0">
-                      <p className="font-medium text-text truncate max-w-56">
-                        {product.productName}
-                      </p>
-                      <p className="text-[10px] text-muted font-mono">
-                        #{product.id}
-                        {product.sellerId
-                          ? ` · Seller ${product.sellerId}`
-                          : ''}
-                      </p>
-                    </div>
-                  </div>
-                </td>
-                <td className={cn(cell, 'text-muted')}>{product.category}</td>
-                <td className={cn(cell, 'font-mono text-primary')}>
-                  {formatUSD(product.priceUsd)}
-                </td>
-                <td className={cn(cell, 'font-mono')}>{product.moq}</td>
-                <td className={cn(cell, 'font-mono')}>{product.unit}</td>
-                <td className={cell}>
-                  <span className="helix-status helix-status-neutral">
-                    {product.sourceType ?? '—'}
-                  </span>
-                </td>
-                <td className={cell}>
-                  <StatusPill status={productStatusLabel(product.statusId)} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <article>
+      <div className="flex items-center justify-end mb-1 gap-3">
+        <span className="hidden sm:inline text-[13px] text-muted whitespace-nowrap">
+          Total records:{' '}
+          <strong className="text-text">{products.length ?? 0}</strong>
+        </span>
       </div>
-    </div>
+      <div className="hidden md:block overflow-hidden rounded-lg border border-border bg-surface">
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr>
+                <th className={headCell}>Product</th>
+                <th className={headCell}>Category</th>
+                <th className={headCell}>Price</th>
+                <th className={headCell}>MOQ</th>
+                <th className={headCell}>Unit</th>
+                <th className={headCell}>Source</th>
+                <th className={headCell}>Status</th>
+              </tr>
+            </thead>
+            <tbody className="[&_tr:last-child_td]:border-b-0">
+              {products.map((product) => (
+                <tr
+                  key={product.id}
+                  className="transition-colors hover:bg-primary/5"
+                >
+                  <td className={cell}>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <ProductThumbnail product={product} />
+                      <div className="min-w-0">
+                        <p className="font-medium text-text truncate max-w-56">
+                          {product.productName}
+                        </p>
+                        <p className="text-[10px] text-muted font-mono">
+                          #{product.id}
+                          {product.sellerId
+                            ? ` · Seller ${product.sellerId}`
+                            : ''}
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className={cn(cell, 'text-muted')}>{product.category}</td>
+                  <td className={cn(cell, 'font-mono text-primary')}>
+                    {formatUSD(product.priceUsd)}
+                  </td>
+                  <td className={cn(cell, 'font-mono')}>{product.moq}</td>
+                  <td className={cn(cell, 'font-mono')}>{product.unit}</td>
+                  <td className={cell}>
+                    <span className="helix-status helix-status-neutral">
+                      {product.sourceType ?? '—'}
+                    </span>
+                  </td>
+                  <td className={cell}>
+                    <StatusPill status={productStatusLabel(product.statusId)} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </article>
   );
 }
 
