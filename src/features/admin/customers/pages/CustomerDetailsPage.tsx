@@ -3,7 +3,7 @@
 import { useSearchParams } from 'next/navigation';
 
 import BackButton from '@/components/buttons/BackButton';
-import { Loading } from '@/components/loading';
+import { PageLoading } from '@/components/loading';
 import DetailSection from '@/components/custom/DetailSection';
 import DetailField from '@/components/custom/DetailField';
 import { formatDateTime } from '@/lib/func';
@@ -35,11 +35,7 @@ const CustomerDetailsPage = () => {
   }
 
   if (isPending) {
-    return (
-      <div className="flex h-[60vh] items-center justify-center">
-        <Loading />
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (isError || !customer) {

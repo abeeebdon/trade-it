@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useGetBuyerOrderDetails } from '../hooks/useGetBuyerOrders';
 import { StatusPill } from '@/features/shops/components/StatusPill';
 import DetailCard from '@/components/custom/DetailCard';
-import { Loading } from '@/components/loading';
+import { PageLoading } from '@/components/loading';
 import { formatDateTime, formatUSD } from '@/lib/func';
 import {
   ArrowLeft,
@@ -25,11 +25,7 @@ const BuyerOrderDetails = () => {
   const order = Array.isArray(data) ? data[0] : data;
 
   if (isPending) {
-    return (
-      <div className="flex justify-center items-center h-[60vh]">
-        <Loading />
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (!order) {

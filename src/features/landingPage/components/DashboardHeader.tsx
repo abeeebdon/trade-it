@@ -1,85 +1,58 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
-import { getTitle } from './homeFunc';
-import { useHeader } from '@/context/HeaderContext';
-import ThemeToggle from '@/components/buttons/ToggleButton';
-import { motion } from 'motion/react';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { motion } from 'motion/react';
 import { Menu } from 'lucide-react';
-import DashboardSidebar from './DashboardSidebar';
+
 import JompsShopLogoDark from '@/assets/JompshopLogoDark';
-import useColorScheme from '@/hooks/useColorScheme';
 import JompsShopLogo from '@/assets/jompshop_logo';
+import ThemeToggle from '@/components/buttons/ToggleButton';
+import useColorScheme from '@/hooks/useColorScheme';
+import { useAppSelector } from '@/hooks/store/store';
+import DashboardSidebar from './DashboardSidebar';
 
 const DashboardHeader = () => {
-  const pathname = usePathname();
-  const {
-    title: customTitle,
-    kicker: customKicker,
-    badge,
-    action,
-  } = useHeader();
-
+  const router = useRouter();
+  const { user } = useAppSelector((state) => state.auth);
   const [showSidebar, setShowSidebar] = useState(false);
-
-  const fallbackTitle = getTitle(pathname);
-
-  const title = customTitle ?? fallbackTitle;
-
-  // ANCHOR badge only when on exporter pages with no dynamic badge or action
   const isDark: boolean = useColorScheme();
+
   return (
     <>
-      <header className="lg:sticky top-0 z-30 w-full border bg-bg backdrop-blur border-b border-[#1A7A6E]/15">
-        <article className="flex flex-col-reverse md:block ">
-          <div className=" px-6 lg:px-10 py-6 flex items-start justify-between gap-4 flex-wrap">
-            {/* LEFT: Kicker + Title */}
-            <div>
-              {/* <p className="helix-kicker mb-2">{kicker}</p> */}
-              <h1 className="helix-h2">{title}</h1>
-            </div>
-
-            {/* RIGHT: Actions — priority: action > badge > ANCHOR badge */}
-            <div className="flex items-center gap-3 flex-wrap">
-              {action ? (
-                <>{action}</>
-              ) : (
-                badge && (
-                  <div className="flex items-center gap-2 text-[11px] font-mono tracking-widest text-[#C9922A]">
-                    {badge}
-                    <span className="w-2 h-2 rounded-full bg-[#C9922A] inline-block animate-pulse" />
-                  </div>
-                )
-              )}
-              <div className="hidden sm:flex items-center">
-                <ThemeToggle />
-              </div>
-            </div>
-          </div>
-
-          {/* mobile */}
-          <article className="flex sm:hidden p-3 justify-between items-center my-2">
-            {isDark ? (
-              <JompsShopLogoDark width={140} />
-            ) : (
-              <JompsShopLogo width={140} />
-            )}
-            <div className=" items-center flex">
-              <div className="sm:hidden flex items-center">
-                <ThemeToggle />
-              </div>
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.85 }}
-                onClick={() => setShowSidebar(true)}
-              >
-                <Menu className="cursor-pointer text-muted" />
-              </motion.button>
-            </div>
-          </article>
-        </article>
+      {/* Desktop */}
+      <header className="fixed top-0 right-5 z-30 hidden w-fit items-center justify-end gap-2 rounded-full px-4 py-2 backdrop-blur md:flex">
+        <ThemeToggle />
+        <button
+          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#C9922A]/40 text-xs font-bold text-primary"
+          onClick={() => router.push('/profile')}
+          aria-label="Profile"
+        >
+          {user?.fullName?.[0] || 'H'}
+        </button>
       </header>
+
+      {/* Mobile */}
+      <header className="sticky top-0 z-30 flex w-full items-center justify-between border-b border-[#1A7A6E]/15 bg-bg/80 px-4 py-3 backdrop-blur md:hidden">
+        {isDark ? (
+          <JompsShopLogoDark width={120} />
+        ) : (
+          <JompsShopLogo width={120} />
+        )}
+
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.85 }}
+            onClick={() => setShowSidebar(true)}
+            aria-label="Open menu"
+          >
+            <Menu className="cursor-pointer text-muted" />
+          </motion.button>
+        </div>
+      </header>
+
       <DashboardSidebar
         openSidebar={showSidebar}
         setOpenSideBar={setShowSidebar}

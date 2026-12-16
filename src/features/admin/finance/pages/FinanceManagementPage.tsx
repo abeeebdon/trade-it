@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { CustomSearchInput } from '@/components/form/CustomSearchInput';
 import CustomSelect from '@/components/form/CustomSelect';
 import { useDebounce } from '@/components/debounce/useDebounce';
-import { Loading } from '@/components/loading';
+import { PageLoading } from '@/components/loading';
 import { useHeader } from '@/context/HeaderContext';
 import { ALL_FILTER } from '@/lib/orderFilters';
 
@@ -35,11 +35,7 @@ const FinanceManagementPage = () => {
   } = useGetFinances(debouncedSearch.trim(), accountStatus);
 
   if (isPending) {
-    return (
-      <div className="flex h-[60vh] items-center justify-center">
-        <Loading />
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (isError) {
@@ -62,6 +58,9 @@ const FinanceManagementPage = () => {
 
   return (
     <main className="space-y-5">
+      <header className="mb-5">
+        <h2 className="helix-h2">Finance</h2>
+      </header>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <CustomSearchInput
           className="md:max-w-sm"

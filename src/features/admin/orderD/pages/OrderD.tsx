@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { toast } from 'sonner';
-import { Loading } from '@/components/loading';
+import { PageLoading } from '@/components/loading';
 import { useGetAdminOrders } from '@/features/admin/hooks/useGetAdminOrders';
 import type { AdminOrder } from '@/features/admin/types/orders';
 import OrderDStats from '../components/OrderDStats';
@@ -63,11 +63,7 @@ export default function OrderD() {
   };
 
   if (isPending) {
-    return (
-      <div className="flex justify-center items-center h-[60vh]">
-        <Loading />
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (isError) {
@@ -88,6 +84,9 @@ export default function OrderD() {
 
   return (
     <section className="pb-10">
+      <header className="mb-5">
+        <h2 className="helix-h2">Orders</h2>
+      </header>
       <div className="flex justify-between gap-3 mb-5">
         <div className="flex flex-wrap items-center gap-2">
           {FULFILLMENT_TABS.map((tab) => (

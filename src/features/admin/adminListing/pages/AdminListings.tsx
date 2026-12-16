@@ -102,6 +102,9 @@ const AdminListings = () => {
   // ── Data ───────────────────────────────────────────
   return (
     <div className="space-y-6">
+      <header className="mb-5">
+        <h2 className="helix-h2">Listings</h2>
+      </header>
       <FilterBar
         status={status}
         onStatusChange={(s) => {

@@ -82,6 +82,9 @@ export default function Repayment() {
 
   return (
     <>
+      <header className="mb-5">
+        <h2 className="helix-h2">Repayments</h2>
+      </header>
       {/* Summary bar */}
       <RepaymentSummaryBar data={data} />
 

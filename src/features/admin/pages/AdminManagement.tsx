@@ -40,6 +40,9 @@ const AdminManagement = () => {
 
   return (
     <section className="space-y-6">
+      <header className="mb-5">
+        <h2 className="helix-h2">Admin Management</h2>
+      </header>
       {/* Header Row: Search + Role Filter + Add Button */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

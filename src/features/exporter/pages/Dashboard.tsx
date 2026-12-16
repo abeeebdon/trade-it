@@ -1,9 +1,7 @@
 'use client';
-import { useEffect } from 'react';
 import Link from 'next/link';
 import {
   ArrowUpRight,
-  Coins,
   Receipt,
   ShieldAlert,
   ArrowRight,
@@ -14,52 +12,16 @@ import {
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store/store';
 
+import StatCard from '@/components/card/StatCard';
 import { formatUSD, formatNGN, formatDateTime } from '@/lib/func';
 import { StatusPill } from '@/features/shops/components/StatusPill';
 import { useGetCommandCenter } from '../hooks/useGetCommandCenter';
-import { useHeader } from '@/context/HeaderContext';
 import { Transaction } from '../types/exporter';
 import DashboardOrderOverview from '../components/DashboardOrderOverview';
 
 export default function Dashboard() {
   const user = useSelector((state: RootState) => state.auth.user);
-  const { setHeader } = useHeader();
-  const stats = [
-    {
-      value: '42',
-      label: 'Products',
-      Icon: Package,
-      path: '/exporter/products',
-    },
-    {
-      value: '128',
-      label: 'Orders',
-      Icon: ShoppingCart,
-      path: '/exporter/orders',
-    },
-    {
-      value: '$200',
-      label: 'Revenue',
-      Icon: CoinsIcon,
-      path: '/exporter/account',
-    },
-  ];
   const { data, isPending, isError } = useGetCommandCenter();
-
-  useEffect(() => {
-    const welcomeMessage = user?.fullName
-      ? `Welcome back, ${user.fullName}`
-      : user?.email
-        ? `Welcome back, ${user.email}`
-        : 'Welcome back';
-
-    setHeader({
-      title: welcomeMessage,
-      kicker: 'Exporter · Command Center',
-    });
-
-    return () => setHeader(null);
-  }, [user, setHeader]);
 
   if (isPending) return <Skeleton />;
 
@@ -78,7 +40,10 @@ export default function Dashboard() {
   const isVerified = compliance?.status === 'approved';
 
   return (
-    <>
+    <main>
+      <header className="mb-5">
+        <h2 className="helix-h2">Welcome {user?.fullName ?? ''}</h2>
+      </header>
       {/* Verification banner */}
       {!isVerified && (
         <div className="helix-card p-5 mb-6 border-[#C9922A]/40 justify-between bg-[#C9922A]/6 flex flex-col sm:flex-row items-start gap-4">
@@ -107,28 +72,24 @@ export default function Dashboard() {
 
       {/* Balances  */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        {stats.map(({ label, Icon, path, value }) => {
-          return (
-            <article
-              key={label}
-              className="rounded-2xl border border-text/10 bg-bg-soft p-4 flex justify-between gap-2"
-            >
-              <div>
-                <span className="helix-label">{label}</span>
-                <div className="font-mono text-3xl font-bold text-primary mt-2 tracking-tight">
-                  {value}
-                </div>
-                <Link
-                  href={path}
-                  className="mt-4 inline-flex items-center gap-1 text-[#C9922A] text-[12px] hover:gap-2 transition-all"
-                >
-                  View All <ArrowUpRight size={14} />
-                </Link>
-              </div>
-              {<Icon size={22} className="text-[#1A7A6E]" />}
-            </article>
-          );
-        })}
+        <StatCard
+          label="Products"
+          value="42"
+          path="/exporter/products"
+          Icon={Package}
+        />
+        <StatCard
+          label="Orders"
+          value="128"
+          path="/exporter/orders"
+          Icon={ShoppingCart}
+        />
+        <StatCard
+          label="Revenue"
+          value="$200"
+          path="/exporter/account"
+          Icon={CoinsIcon}
+        />
       </section>
 
       {/* Orders + Compliance */}
@@ -247,7 +208,7 @@ export default function Dashboard() {
           </div>
         )}
       </section>
-    </>
+    </main>
   );
 }
 

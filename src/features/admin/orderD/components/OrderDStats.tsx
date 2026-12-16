@@ -1,5 +1,6 @@
 'use client';
 
+import StatsCard from '@/components/card/StatsCard';
 import type { AdminOrder } from '@/features/admin/types/orders';
 
 type OrderDStatsProps = {
@@ -36,13 +37,12 @@ export default function OrderDStats({ orders }: OrderDStatsProps) {
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
       {stats.map((stat) => (
-        <div key={stat.label} className="helix-card p-4">
-          <p className="helix-label mb-0">{stat.label}</p>
-
-          <p className="font-mono text-2xl font-bold text-text mt-2">
-            {stat.value}
-          </p>
-        </div>
+        <StatsCard
+          key={stat.label}
+          label={stat.label}
+          value={stat.value}
+          size="lg"
+        />
       ))}
     </div>
   );

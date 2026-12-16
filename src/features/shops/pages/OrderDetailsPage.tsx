@@ -2,7 +2,7 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useGetOrderDetails } from '../hooks/useGetOrders';
-import { Loading } from '@/components/loading';
+import { PageLoading } from '@/components/loading';
 import OrderDetailsHeader from '../components/OrderDetailsHeader';
 import OrderProductCard from '../components/OrderProductCard';
 import OrderShippingCard from '../components/OrderShippingCard';
@@ -18,11 +18,7 @@ const OrderDetailsPage = () => {
   const { data: order, isPending } = useGetOrderDetails(id);
 
   if (isPending) {
-    return (
-      <div className="flex justify-center items-center h-[60vh]">
-        <Loading />
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (!order) {

@@ -154,6 +154,9 @@ export default function ProfileMfaSetup() {
 
   return (
     <main>
+      <header className="mb-5">
+        <h2 className="helix-h2">Two-Factor Authentication</h2>
+      </header>
       <div className="helix-card p-8 max-w-lg mx-auto">
         {/* Back link */}
         <Link

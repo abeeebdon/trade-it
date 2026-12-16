@@ -11,8 +11,6 @@ import JompShopLogo from '@/assets/JompShopIcon';
 import useColorScheme from '@/hooks/useColorScheme';
 import { logoutAction } from '@/features/authentication/components/helper';
 import { cn } from '@/lib/cn';
-import NavGroup from '@/features/consumer/layout/NavGroup';
-import { NAV_GROUPS } from '@/features/consumer/layout/nav-config';
 
 NAV.super_admin = NAV.admin;
 
@@ -41,7 +39,7 @@ export default function Sidebar() {
 
   return (
     <aside
-      className={`relative h-screen overflow-y-auto hide-scrollbar hidden sm:flex bg-bg border-r border-secondary/20  flex-col z-40 ${hideLabel ? 'w-20' : 'max-w-60'}`}
+      className={`sticky top-0 h-screen overflow-y-auto hide-scrollbar hidden md:flex bg-bg border-r border-secondary/20 flex-col z-40 ${hideLabel ? 'w-20' : 'max-w-60'}`}
     >
       <div className="px-4 py-5 border-b border-[#1A7A6E]/15 flex items-center gap-2">
         <JompShopLogo
@@ -74,77 +72,47 @@ export default function Sidebar() {
           </div>
         )}
       </div>
-      {user?.role === 'consumer' ? (
-        <nav className="flex-1 py-4 px-2 space-y-4">
-          {NAV_GROUPS.map((group) => (
-            <NavGroup
-              key={group.label}
-              showLabel={!hideLabel}
-              group={group}
-              orderBadge={0}
-            />
-          ))}
-        </nav>
-      ) : (
-        <nav className="flex-1  mt-6 py-4 overflow-y-auto">
-          {items.map((item) => {
-            const Icon = item.icon;
-            const isActive = item.to === pathname;
-            return (
-              <div key={item.to} className="group overflow-hidden relative">
-                <Link
-                  href={item.to}
-                  className={`flex items-center gap-3 px-4  py-3 border-l-2 ${
-                    isActive
-                      ? 'border-[#C9922A] bg-primary-dim/50 text-[#C9922A]'
-                      : 'border-transparent text-muted hover:text-text hover:bg-secondary/20'
-                  }`}
-                >
-                  {<Icon size={18} />}
-                  {!hideLabel && (
-                    <span className="hidden md:block text-muted text-[13px] font-medium tracking-wide">
-                      {item.label}
-                    </span>
-                  )}
-                </Link>
-                {hideLabel && (
-                  <p className="absolute left-full z-9999 top-1/2 -translate-y-1/2 text-text whitespace-nowrap  text-xs hidden group-hover:block transition pointer-events-none">
-                    {item.label}
-                  </p>
-                )}
-              </div>
-            );
-          })}
-        </nav>
-      )}
 
-      <div className="border-t border-[#1A7A6E]/15 px-3 py-3">
-        <div className="hidden md:flex items-center gap-2 mb-3 px-2">
-          <button
-            className="w-8 cursor-pointer h-8 rounded-full bg-[#C9922A]/20 border border-[#C9922A]/40 flex items-center justify-center text-primary font-bold text-xs"
-            onClick={() => router.push('/profile')}
-          >
-            {user?.fullName[0] || 'H'}
-          </button>
-          {!hideLabel && (
-            <div className="flex-1 min-w-0">
-              <p className="text-[12px] font-medium text-muted truncate">
-                {user?.fullName}
-              </p>
-              <p className="text-[10px] font-mono uppercase tracking-wider text-[#1A7A6E]">
-                {user?.role}
-              </p>
+      <nav className="flex-1  mt-6 py-4 overflow-y-auto">
+        {items.map((item) => {
+          const Icon = item.icon;
+          const isActive = item.to === pathname;
+          return (
+            <div key={item.to} className="group overflow-hidden relative">
+              <Link
+                href={item.to}
+                className={`flex items-center gap-3 px-4  py-3 border-l-2 ${
+                  isActive
+                    ? 'border-[#C9922A] bg-primary-dim/50 text-[#C9922A]'
+                    : 'border-transparent text-muted hover:text-text hover:bg-secondary/20'
+                }`}
+              >
+                {<Icon size={18} />}
+                {!hideLabel && (
+                  <span className="hidden md:block text-muted text-[13px] font-medium tracking-wide">
+                    {item.label}
+                  </span>
+                )}
+              </Link>
+              {hideLabel && (
+                <p className="absolute left-full z-9999 top-1/2 -translate-y-1/2 text-text whitespace-nowrap  text-xs hidden group-hover:block transition pointer-events-none">
+                  {item.label}
+                </p>
+              )}
             </div>
-          )}
+          );
+        })}
+        <div className="px-3 py-3">
+          <button
+            onClick={() => setShowLogoutModal(true)}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded text-muted hover:text-text hover:bg-secondary/50 text-[12px] transition-colors"
+          >
+            <LogOut size={16} />
+            {!hideLabel && <span className="hidden md:inline">Sign out</span>}
+          </button>
         </div>
-        <button
-          onClick={() => setShowLogoutModal(true)}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded text-muted hover:text-text hover:bg-secondary/50 text-[12px] transition-colors"
-        >
-          <LogOut size={16} />
-          {!hideLabel && <span className="hidden md:inline">Sign out</span>}
-        </button>
-      </div>
+      </nav>
+
       <LogoutModal
         open={showLogoutModal}
         onConfirm={handlelogout}

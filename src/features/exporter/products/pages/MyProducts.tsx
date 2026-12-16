@@ -108,6 +108,9 @@ export default function ExporterProducts() {
 
   return (
     <section>
+      <header className="mb-5">
+        <h2 className="helix-h2">My Products</h2>
+      </header>
       <MyProductHead
         selectedCategory={selectedCategory}
         categoryOptions={categoryOptions}

@@ -81,6 +81,9 @@ export default function Profile() {
 
   return (
     <main>
+      <header className="mb-5">
+        <h2 className="helix-h2">Profile</h2>
+      </header>
       <div className="grid md:grid-cols-3 gap-6">
         {/* Avatar block */}
         <ProfileAvatar user={user} />

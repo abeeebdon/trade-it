@@ -10,7 +10,7 @@ import { useAppSelector } from '@/hooks/store/store';
 import DetailCard from '@/components/custom/DetailCard';
 import Image from 'next/image';
 import { Product } from '@/features/landingPage/types/home';
-import { Loading } from '@/components/loading';
+import { PageLoading } from '@/components/loading';
 
 const MarketPlaceDetails = () => {
   const searchParams = useSearchParams();
@@ -25,11 +25,7 @@ const MarketPlaceDetails = () => {
   const canRfq = user && user.role === 'retailer';
   console.log(user);
   if (isPending) {
-    return (
-      <div className="flex justify-center items-center h-[60vh]">
-        <Loading />
-      </div>
-    );
+    return <PageLoading />;
   }
   return (
     <div>

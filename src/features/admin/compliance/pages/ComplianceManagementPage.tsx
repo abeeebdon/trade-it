@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 
 import { CustomSearchInput } from '@/components/form/CustomSearchInput';
 import { useDebounce } from '@/components/debounce/useDebounce';
-import { Loading } from '@/components/loading';
+import { PageLoading } from '@/components/loading';
 
 import { ComplianceMobileCard } from '../components/ComplianceMobileCard';
 import { ComplianceTable } from '../components/ComplianceTable';
@@ -33,34 +33,11 @@ const ComplianceManagementPage = () => {
     );
   }, [exporters, debouncedSearch]);
 
-  if (isPending) {
-    return (
-      <div className="flex h-[60vh] items-center justify-center">
-        <Loading />
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="helix-card p-12 text-center text-muted">
-        <p className="text-lg font-medium text-text">
-          Failed to load compliance records
-        </p>
-        <p className="mt-1 text-sm">Something went wrong. Please try again.</p>
-        <button
-          type="button"
-          onClick={() => refetch()}
-          className="helix-btn-primary mt-6 inline-flex items-center gap-2"
-        >
-          Retry
-        </button>
-      </div>
-    );
-  }
-
   return (
     <main className="space-y-5">
+      <header>
+        <h2 className="helix-h2">Compliance Management</h2>
+      </header>
       <div className="flex justify-end gap-4">
         <CustomSearchInput
           className="md:max-w-sm"
@@ -69,34 +46,53 @@ const ComplianceManagementPage = () => {
           placeholder="Search exporters"
         />
       </div>
-
-      <div
-        className={
-          isFetching ? 'opacity-60 transition-opacity' : 'transition-opacity'
-        }
-      >
-        {filteredExporters.length === 0 ? (
-          <div className="helix-card p-10 text-center">
-            <h3 className="font-medium text-text">No exporters found</h3>
-            <p className="mt-1 text-sm text-muted">
-              Try adjusting your search query.
-            </p>
-          </div>
-        ) : (
-          <>
-            <ComplianceTable exporters={filteredExporters} />
-
-            <div className="md:hidden space-y-3">
-              {filteredExporters.map((exporter) => (
-                <ComplianceMobileCard
-                  key={String(exporter.id)}
-                  exporter={exporter}
-                />
-              ))}
+      {isPending ? (
+        <PageLoading />
+      ) : isError ? (
+        <div className="helix-card p-12 text-center text-muted">
+          <p className="text-lg font-medium text-text">
+            Failed to load compliance records
+          </p>
+          <p className="mt-1 text-sm">
+            Something went wrong. Please try again.
+          </p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="helix-btn-primary mt-6 inline-flex items-center gap-2"
+          >
+            Retry
+          </button>
+        </div>
+      ) : (
+        <div
+          className={
+            isFetching ? 'opacity-60 transition-opacity' : 'transition-opacity'
+          }
+        >
+          {filteredExporters.length === 0 ? (
+            <div className="helix-card p-10 text-center">
+              <h3 className="font-medium text-text">No exporters found</h3>
+              <p className="mt-1 text-sm text-muted">
+                Try adjusting your search query.
+              </p>
             </div>
-          </>
-        )}
-      </div>
+          ) : (
+            <>
+              <ComplianceTable exporters={filteredExporters} />
+
+              <div className="md:hidden space-y-3">
+                {filteredExporters.map((exporter) => (
+                  <ComplianceMobileCard
+                    key={String(exporter.id)}
+                    exporter={exporter}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
     </main>
   );
 };

@@ -66,6 +66,9 @@ export default function AdminCredit() {
 
   return (
     <main className="min-h-[70vh] relative">
+      <header className="mb-5">
+        <h2 className="helix-h2">Credit</h2>
+      </header>
       <>
         <div className="absolute inset-0 z-10 flex h-fit justify-center items-center p-4">
           <div className="helix-card w-full max-w-md p-8 text-center shadow">

@@ -102,6 +102,9 @@ export default function Finance() {
 
   return (
     <>
+      <header className="mb-5">
+        <h2 className="helix-h2">Finance &amp; Ledger</h2>
+      </header>
       {/* Balance Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <BalanceBlock

@@ -7,7 +7,7 @@ import { StatusPill } from '@/features/shops/components/StatusPill';
 import { useGetOrderById } from '../../hooks/useOrders';
 import { LIFECYCLE } from '@/lib/constants';
 import { SellerOrder } from '../types/exporterOrdersType';
-import { Loading } from '@/components/loading';
+import { PageLoading } from '@/components/loading';
 import BackButton from '@/components/buttons/BackButton';
 import DetailSection from '@/components/custom/DetailSection';
 import DetailField from '@/components/custom/DetailField';
@@ -37,11 +37,7 @@ export default function OrderDetail() {
 
   // Loading skeleton
   if (isLoading) {
-    return (
-      <div className="flex justify-center items-center h-[50vh]">
-        <Loading />
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (!data) {

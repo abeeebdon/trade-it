@@ -1,25 +1,84 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, FileText, Trash2 } from 'lucide-react';
+import { Eye, FileText, Pencil, Plus, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { formatDateToMM } from '@/lib/func';
 import { StatusPill } from '@/features/shops/components/StatusPill';
 import { useHeader } from '@/context/HeaderContext';
+import DocumentActionsMenu from '@/components/DocumentActionsMenu';
+import { PageLoading } from '@/components/loading';
+import WarningModal from '@/components/modals/WarningModal';
 import ComplianceScoreCard from '../../components/ComplianceScoreCard';
 import MissingDocsCard from '../components/MissingDocsCard';
 import RequirementsCard from '../../components/RequirementsCard';
 import AddDocModal from '../components/AddDocModal';
 import { useGetCOmplianceStatus } from '../hooks/useGetCompliance';
-import { ComplianceVaultData } from '../types/compliance';
-import { Loading } from '@/components/loading';
+import { ComplianceDocument, ComplianceVaultData } from '../types/compliance';
 
 export default function Compliance() {
   const { setHeader } = useHeader();
   const { data, isPending } = useGetCOmplianceStatus();
   const [open, setOpen] = useState(false);
+  const [updateDoc, setUpdateDoc] = useState<ComplianceDocument | null>(null);
+  const [deleteDoc, setDeleteDoc] = useState<ComplianceDocument | null>(null);
+  const [deletedIds, setDeletedIds] = useState<Record<string, boolean>>({});
   const complianceData: ComplianceVaultData = useMemo(() => {
     return data ? data : ({} as ComplianceVaultData);
   }, [data]);
+
+  const documents = useMemo(
+    () =>
+      (complianceData.documents ?? []).filter((d) => !deletedIds[String(d.id)]),
+    [complianceData.documents, deletedIds],
+  );
+
+  const openAddModal = () => {
+    setUpdateDoc(null);
+    setOpen(true);
+  };
+
+  const closeDocModal = () => {
+    setOpen(false);
+    setUpdateDoc(null);
+  };
+
+  const handleView = (document: ComplianceDocument) => {
+    if (!document.documentPath) {
+      toast.error('Document file is not available');
+      return;
+    }
+    window.open(document.documentPath, '_blank', 'noopener,noreferrer');
+  };
+
+  const getDocumentActions = (document: ComplianceDocument) => [
+    {
+      label: 'View',
+      icon: <Eye size={15} />,
+      onClick: () => handleView(document),
+    },
+    {
+      label: 'Update',
+      icon: <Pencil size={15} />,
+      onClick: () => {
+        setUpdateDoc(document);
+        setOpen(true);
+      },
+    },
+    {
+      label: 'Delete',
+      icon: <Trash2 size={15} className="text-[#E74C3C]" />,
+      onClick: () => setDeleteDoc(document),
+      tone: 'danger' as const,
+    },
+  ];
+
+  const handleConfirmDelete = () => {
+    if (!deleteDoc) return;
+    setDeletedIds((prev) => ({ ...prev, [String(deleteDoc.id)]: true }));
+    toast.success('Document deleted');
+    setDeleteDoc(null);
+  };
 
   // ── Dynamic header with CTA button
   useEffect(() => {
@@ -28,7 +87,7 @@ export default function Compliance() {
       kicker: 'Documents · Score · Alerts',
       action: (
         <button
-          onClick={() => setOpen(true)}
+          onClick={openAddModal}
           className="helix-btn-primary inline-flex items-center gap-2"
         >
           <Plus size={14} />
@@ -45,36 +104,32 @@ export default function Compliance() {
 
   // ── Loading skeleton
   if (isPending) {
-    return (
-      <div className="flex justify-center items-center h-[50vh]">
-        <Loading />
-      </div>
-    );
+    return <PageLoading />;
   }
 
   return (
-    <>
-      <article className="flex md:flex-row flex-col gap-6">
-        {/* ── Left col: score + missing + guides ── */}
-        <div className="w-full md:max-w-75 space-y-4 h-full">
-          <ComplianceScoreCard score={complianceData} />
-        </div>
+    <section>
+      <header className="mb-5">
+        <h2 className="helix-h2">Compliance Vault</h2>
+      </header>
+      <article className="">
+        <ComplianceScoreCard score={complianceData} />
 
         {/* ── Right col: document vault ── */}
-        <div className="w-full border-border rounded  border">
+        <div className="w-full mt-5 border-border rounded  border">
           <div className=" overflow-hidden">
             <div className="px-5 py-4 border-b border-[#1A7A6E]/20">
               <div className="helix-label">Document Vault</div>
               <div className="helix-h3 mt-1">
-                {complianceData.documentCount} document(s)
+                {documents.length} document(s)
               </div>
             </div>
 
-            {complianceData.documents.length === 0 ? (
+            {documents.length === 0 ? (
               <div className="p-10 space-y-5 text-center text-muted">
                 <p>No documents uploaded yet.</p>
                 <button
-                  onClick={() => setOpen(true)}
+                  onClick={openAddModal}
                   className="helix-btn-primary inline-flex items-center gap-2"
                 >
                   <Plus size={14} />
@@ -98,7 +153,7 @@ export default function Compliance() {
                       </tr>
                     </thead>
                     <tbody>
-                      {complianceData.documents.map((d) => (
+                      {documents.map((d) => (
                         <tr key={d.id} data-testid={`doc-${d.id}`}>
                           <td>
                             <div className="flex items-center gap-2">
@@ -120,9 +175,9 @@ export default function Compliance() {
                             <StatusPill status={d.status} />
                           </td>
                           <td>
-                            <button className="text-[#E74C3C] hover:text-[#ff8e82] transition-colors">
-                              <Trash2 size={14} />
-                            </button>
+                            <DocumentActionsMenu
+                              actions={getDocumentActions(d)}
+                            />
                           </td>
                         </tr>
                       ))}
@@ -132,7 +187,7 @@ export default function Compliance() {
 
                 {/* Mobile cards */}
                 <div className="sm:hidden divide-y divide-[#1A7A6E]/10">
-                  {complianceData.documents.map((d) => (
+                  {documents.map((d) => (
                     <div key={d.id} className="p-4 space-y-2">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-start gap-2 min-w-0">
@@ -149,9 +204,7 @@ export default function Compliance() {
                             </div>
                           </div>
                         </div>
-                        <button className="text-[#E74C3C] hover:text-[#ff8e82] shrink-0">
-                          <Trash2 size={14} />
-                        </button>
+                        <DocumentActionsMenu actions={getDocumentActions(d)} />
                       </div>
 
                       <div className="flex items-center justify-between pl-6">
@@ -198,8 +251,26 @@ export default function Compliance() {
         ))}
       </article>
 
-      {/* ── Add document modal ── */}
-      {open && <AddDocModal onClose={() => setOpen(false)} />}
-    </>
+      {/* ── Add / update document modal ── */}
+      {open && (
+        <AddDocModal
+          onClose={closeDocModal}
+          document={updateDoc ?? undefined}
+        />
+      )}
+
+      <WarningModal
+        open={Boolean(deleteDoc)}
+        onClose={() => setDeleteDoc(null)}
+        onConfirm={handleConfirmDelete}
+        label="Delete document"
+        btnText="Delete"
+        text={
+          deleteDoc
+            ? `Are you sure you want to delete "${deleteDoc.documentType}"?`
+            : ''
+        }
+      />
+    </section>
   );
 }

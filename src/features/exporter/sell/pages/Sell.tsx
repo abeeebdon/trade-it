@@ -108,6 +108,9 @@ export default function Sell() {
 
   return (
     <>
+      <header className="mb-5">
+        <h2 className="helix-h2">Sell</h2>
+      </header>
       {/* INFO BANNER */}
       <div className="helix-card p-4 sm:p-5 mb-6 border-[#C9922A]/30 bg-[#C9922A]/5">
         <div className="flex items-start gap-3">
